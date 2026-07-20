@@ -1,0 +1,10 @@
+Bem-vindo ao FaTech!
+
+Uma distribuição Linux voltada para as FATECs.
+
+• Softwares acadêmicos pré-instalados.
+• Mantida pela comunidade acadêmica.
+• Projetada para poupar a largura de banda da faculdade.
+• Baseada no Kubuntu.
+
+Bom semestre e bons estudos!
