@@ -12,14 +12,15 @@ Contribuições podem ocorrer de diversas formas, incluindo:
 
 ## Corpo docente
 - Prof. Edson Marreto (2026)
-	- Sugestão de uso do programa Cisco Packet Tracer para as aulas de redes de
+	- Sugestão de inclusão do Cisco Packet Tracer para as aulas de redes de
 computadores
 
 - Prof. Valmir Santana Santos Jr. (2026)
-	- Sugestão de uso de SGBD PostGreSQL
+	- Sugestão de adoção do PostGreSQL para disciplinas de banco de dados
 
 - Prof. Rodrigo (ver sobrenome) (2026)
-	- sugestão de uso dos frameworks Flask e Django
+	- sugestão de inclusão dos frameworks Flask e Django para disciplina de 
+desenvolvimento web
 
 ## Corpo discente
 - Rodrigo C. de Freitas (2026)
