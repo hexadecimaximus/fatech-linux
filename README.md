@@ -31,7 +31,8 @@ A comunidade envolvida pode:
 - Adaptar o projeto às suas necessidades acadêmicas.
 
 O FaTech Linux pode ser utilizado como base para customizações por diferentes comunidades 
-acadêmicas, respeitando suas próprias necessidades e políticas institucionais.
+acadêmicas, permitindo adaptações conforme suas necessidades e respeitando suas próprias 
+políticas institucionais.
 
 ## Sobre vínculo institucional
 
