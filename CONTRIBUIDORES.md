@@ -18,7 +18,7 @@ computadores
 - Prof. Valmir Santana Santos Jr. (2026)
 	- Sugestão de adoção do PostGreSQL para disciplinas de banco de dados
 
-- Prof. Rodrigo (ver sobrenome) (2026)
+- Prof. Rodrigo Attique (2026)
 	- sugestão de inclusão dos frameworks Flask e Django para disciplina de 
 desenvolvimento web
 
