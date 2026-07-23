@@ -15,4 +15,8 @@ Ao contribuir com o projeto, procure:
 - Pensar na utilidade acadêmica das sugestões.
 - Documentar as alterações realizadas.
 
+Problemas, sugestões ou dúvidas podem ser enviados para:
+
+rodcesar.freitas@gmail.com
+
 Toda contribuição é bem-vinda.
