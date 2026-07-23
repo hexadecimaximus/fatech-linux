@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #/*
 # * FaTech Remove Cacarecos
-# * Copyright (c) 2026 Rodrigo de Freitas
+# * Copyright (C) 2026 FaTech Project
 # *
 # * SPDX-License-Identifier: MIT
 # */
