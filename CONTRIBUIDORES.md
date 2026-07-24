@@ -11,7 +11,7 @@ Contribuições podem ocorrer de diversas formas, incluindo:
 - manutenção do projeto.
 
 ## Corpo docente
-- Prof. Edson Marreto (2026)
+- Prof. Edson José Marretto de Campos (2026)
 	- Sugestão de inclusão do Cisco Packet Tracer para as aulas de redes de
 computadores
 
