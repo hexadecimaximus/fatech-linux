@@ -1,8 +1,8 @@
 # Bem-vindo ao FaTech!
 
-O  __FaTech Linux__  é  uma  distribuição Linux voltada para o ensino superior  
-tecnológico, desenvolvida  para facilitar o uso de sistemas Linux em ambientes   
-acadêmicos.  
+O __FaTech Linux__  é  uma  remasterização  do  Debian  GNU/Linux voltada para   
+o ensino  superior tecnológico, desenvolvida  para facilitar o uso de sistemas   
+Linux em ambientes acadêmicos.  
 
 O  projeto  foi  concebido  a  partir  de necessidades observadas em cursos de   
 tecnologia, com o objetivo de disponibilizar um ambiente Linux pronto para uso   
