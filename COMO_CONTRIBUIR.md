@@ -22,11 +22,12 @@ um ícone, uma correção na documentação, um pacote novo (programas que ainda
 constam nos repositórios oficiais do Debian; o que já existe lá é instalado de
 lá mesmo).
 
-Inspirado no modelo do Debian, o FaTech tem o seu próprio sistema de *sponsors*:
+Inspirado no modelo do Debian, o FaTech tem o seu próprio sistema de _sponsors_:
 quem ainda não é mantenedor do FaTech conta com um mantenedor do projeto que
 revisa o que você enviou, ajuda a corrigir o que for preciso e leva o seu
 trabalho para dentro do FaTech. Pense nele como um padrinho ou uma madrinha:
-alguém que orienta e se responsabiliza pelo que entra.
+alguém que orienta, revisa a contribuição e se responsabiliza por sua integração 
+ao FaTech.
 
 Isso mantém a qualidade e a segurança do projeto, e também é uma forma de
 aprender, já que você recebe retorno desde a primeira contribuição.
@@ -49,19 +50,19 @@ para contribuir, sem precisar de sponsor a cada envio. Você pode participar de
 quantos times quiser, inclusive de vários ao mesmo tempo. Não é preciso ser
 especialista: participar de um time é uma boa forma de aprender na prática.
 
-- **Core Team** — coordenação e integração. Mantém o rumo do projeto e junta o
+- __Core Team__ — coordenação e integração. Mantém o rumo do projeto e junta o
   trabalho dos demais times.
-- **Package Team** — pacotes e dependências. Escolhe, prepara e mantém os
+- __Package Team__ — pacotes e dependências. Escolhe, prepara e mantém os
   softwares que acompanham o FaTech.
-- **Quality & Security Team** — testes, auditoria e segurança. Testa as versões,
+- __Quality & Security Team__ — testes, auditoria e segurança. Testa as versões,
   revisa o que entra no projeto e procura falhas antes que cheguem a quem usa.
-- **Infrastructure Team** — builds, repositórios e distribuição. Cuida da geração
+- __Infrastructure Team__ — builds, repositórios e distribuição. Cuida da geração
   das imagens, dos repositórios e da forma como o FaTech chega até as pessoas.
-- **Design Team** — identidade visual e materiais gráficos. Wallpapers, ícones
+- __Design Team__ — identidade visual e materiais gráficos. Wallpapers, ícones
   e demais peças visuais do projeto.
-- **Documentation Team** — documentação técnica e didática e tradução. Guias,
+- __Documentation Team__ — documentação técnica e didática e tradução. Guias,
   tutoriais e traduções que ajudam outras pessoas a usar e a contribuir.
-- **Community Team** — comunicação e integração de colaboradores. Divulga o
+- __Community Team__ — comunicação e integração de colaboradores. Divulga o
   projeto, recebe quem está chegando e ajuda cada pessoa a encontrar o seu lugar.
 
 ## Como entrar em um time
