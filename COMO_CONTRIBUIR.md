@@ -84,6 +84,7 @@ a encontrar o seu lugar.
 - Manter a simplicidade do projeto.
 - Pensar na utilidade acadêmica das sugestões.
 - Documentar as alterações realizadas.
+- Seguir a política de uso de IA do projeto.
 
 ## Contato
 
