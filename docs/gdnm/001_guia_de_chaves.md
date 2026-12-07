@@ -183,8 +183,8 @@ __Onde guardar__
   (mas  não  assinar em seu nome). Por isso, não o deixe solto no disco nem em  
   repositórios.  
 - Entregue  __uma cópia fechada__  (por  exemplo,  em  envelope   ou   arquivo  
-  criptografado) ao mantenedor-chefe do projeto. Se você perder a passphrase ou  
-  a chave, ele consegue revogá-la.  
+  criptografado)  ao  mantenedor-responsável  do  projeto.  Se  você  perder a   
+  passphrase ou a chave, ele consegue revogá-la.  
 
 Se um dia precisar usá-lo, veja a seção 12.
 
