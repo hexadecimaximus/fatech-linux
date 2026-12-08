@@ -21,19 +21,19 @@ quem contribui.
 
 ## O que se espera de quem contribui
 
-1. **Entender o que envia.** Antes  de  enviar, você deve conseguir explicar o   
+1. __Entender o que envia.__ Antes  de  enviar, você deve conseguir explicar o   
    que a alteração faz, por que foi feita daquela forma e quais riscos ela traz.   
    Se não consegue, ainda não é hora de enviar: peça ajuda ao seu sponsor ou ao  
    time responsável.  
-2. **Testar.** O fato de uma IA ter gerado algo não garante que funcione. Teste  
+2. __Testar.__ O fato de uma IA ter gerado algo não garante que funcione. Teste  
    o resultado antes de contribuir.  
-3. **Declarar o uso.** Quando  uma  IA  tiver  contribuído de forma relevante,  
+3. __Declarar o uso.__ Quando  uma  IA  tiver  contribuído de forma relevante,  
    registre  a ferramenta e a versão (veja "Registro nos commits"). Declarar o  
    uso não prejudica a avaliação da contribuição.  
-4. **Verificar as licenças.** IAs  podem  reproduzir  trechos  protegidos  por  
+4. __Verificar as licenças.__ IAs  podem  reproduzir  trechos  protegidos  por  
    licenças  incompatíveis com as do projeto. Você responde por garantir que o  
    que envia pode ser distribuído com o FaTech.  
-5. **Proteger informações sensíveis.** Não  envie  a ferramentas de IA senhas,  
+5. __Proteger informações sensíveis.__ Não  envie  a ferramentas de IA senhas,  
    chaves, dados pessoais ou informações não públicas do projeto.  
 
 ## Registro nos commits
