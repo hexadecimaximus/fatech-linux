@@ -1,5 +1,9 @@
 # Bem-vindo ao FaTech!
 
+<p align="center">
+  <img src="assets/owl_v1.5.jpg" alt="Mascote FaTech Linux" width="300" height="300">
+</p>
+
 O __FaTech Linux__  é  uma  remasterização  do  Debian  GNU/Linux voltada para   
 o ensino  superior tecnológico, desenvolvida  para facilitar o uso de sistemas   
 Linux em ambientes acadêmicos.  
