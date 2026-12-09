@@ -1,0 +1,73 @@
+# Política de uso do nome e do logo do FaTech
+
+O nome "FaTech", o nome "FaTech Linux" e o mascote Owl identificam este projeto.  
+
+## Aviso
+O  FaTech  é  um projeto independente. Não é um produto da Fatec nem do Centro   
+Paula Souza, e não tem apoio oficial deles. Também não é um produto oficial do   
+Debian: é baseado no Debian.  
+
+## O código e o nome são coisas diferentes
+O código do projeto é livre, sob a licença MIT. Qualquer pessoa pode copiá-lo,  
+modificá-lo e criar a sua própria versão (um "fork"), sem pedir nada.  
+Esta  política trata só do __nome e do logo__, que não estão cobertos por essa   
+licença.  
+
+## O que é a versão oficial
+Só é a versão oficial do FaTech o que estiver publicado nos endereços abaixo e  
+assinado com a chave do projeto:  
+- Repositório: [endereço]  
+- Downloads: [endereço]  
+- Chave de assinatura: [impressão digital da chave]  
+
+## Você pode, sem pedir permissão
+- Falar do FaTech em artigos, aulas, tutoriais e redes sociais.  
+- Dizer que algo "roda no FaTech" ou "é baseado no FaTech", de forma verdadeira.  
+- Distribuir a imagem oficial __sem modificações__, com o nome e o logo.  
+
+## Versões de instituições e de comunidades
+Qualquer instituição ou comunidade pode manter a sua versão do FaTech e usar o  
+nome no formato "FaTech [Local]", em que [Local] é o nome da cidade, do campus  
+ou da comunidade que mantém a versão (por exemplo, "FaTech Olímpia"), desde que:  
+- não  use  o  nome  ou  a  marca de uma instituição de ensino no título sem a  
+  autorização dela;  
+- deixe claro, no README da versão (e na página de download, se houver), que é  
+  uma versão derivada do FaTech e quem a mantém;  
+- mantenha o aviso de independência e a licença do projeto;  
+- registre o que mudou em relação à versão oficial;  
+- não se apresente como a versão oficial. Se já existir uma versão com o mesmo  
+  nome, acrescente um complemento (ano ou nome do grupo) para distingui-las.  
+
+O  nome  "FaTech"  ou "FaTech Linux" __sem qualificador__ é reservado à versão   
+oficial.  
+
+## Você precisa pedir permissão para
+- Usar o nome ou o logo em produtos ou serviços comerciais.  
+- Usar o nome ou o logo em eventos que sugiram patrocínio ou parceria oficial.  
+- Chamar de "FaTech" (sem qualificador) uma versão modificada.  
+
+## Você não pode
+- Dar a entender  que  há  aprovação oficial do projeto, da Fatec ou do Centro   
+Paula Souza.  
+- Usar o nome ou o logo de modo que confunda o público sobre a origem.  
+- Usar o nome  para  distribuir  uma  versão  que  viole  as licenças dos seus   
+componentes.  
+
+## Compromissos do projeto
+- O código do FaTech continua livre e aberto.  
+- O nome não será usado para impedir que outras instituições mantenham as suas   
+versões.  
+- Esta  política  só  muda  por  alteração  publicada  no   repositório,   com   
+justificativa,  aberta  a comentários por pelo menos 15 dias antes de valer. O   
+histórico do Git é o registro oficial das mudanças.  
+
+## Se alguém descumprir
+Pedimos  primeiro  uma  correção.  Se não houver resposta, podemos pedir que a   
+pessoa ou o grupo deixe de usar o nome e o logo. O código continua podendo ser   
+bifurcado,com outro nome.  
+
+## Como pedir permissão
+Escreva  para  [contato].  O  projeto  é  mantido por  voluntários,  então não   
+garantimos prazo, mas tentamos responder em até [N] dias.  
+
+Versão: 2016-MM-DD  

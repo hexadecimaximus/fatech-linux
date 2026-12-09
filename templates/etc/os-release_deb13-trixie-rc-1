@@ -1,0 +1,11 @@
+NAME="FaTech Linux"
+PRETTY_NAME="FaTech Linux 2027 (RC 1)"
+ID=fatech
+ID_LIKE=debian
+VERSION="2027 RC 1"
+VERSION_ID="2027"
+VERSION_CODENAME="2027"
+HOME_URL="https://www.debian.org/"
+SUPPORT_URL="https://www.debian.org/support"
+BUG_REPORT_URL="https://bugs.debian.org/"
+
