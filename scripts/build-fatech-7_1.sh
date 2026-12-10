@@ -1,27 +1,35 @@
 #!/usr/bin/env bash
 #
-# build-distro-4.sh — gera uma ISO live (BIOS + UEFI) baseada em Debian,
+# build-fatech-4.sh — gera uma ISO live (BIOS + UEFI) baseada em Debian,
 # usando debootstrap + SquashFS + GRUB.
 #
-# Origem: rascunho gerado por IA (Gemini), e reescrito com ajuda do
-# Claude (Anthropic). Revise tudo antes de confiar: use apenas em VM ou em
-# um host de build dedicado.
+# Origem: rascunho gerado por IA (Gemini), reformado com ajuda do Claude
+# (Anthropic) e reformado/refinado com ajuda do ChatGPT (GPT-6).
+# Revise tudo antes de confiar: use apenas em VM ou em um host de build dedicado.
 #
 # Versão simples:
 #   - usa o kernel do próprio Debian (pacote linux-image-<arch>);
 #   - o branding (os-release, issue, issue.net) é aplicado com dpkg-divert,
 #     então as atualizações do apt não sobrescrevem os arquivos;
-#   - não precisa de nenhum pacote .deb local;
 #   - cria o usuário da sessão live (padrão: fatech / fatech) com o shell fish
 #     (o root continua com o bash);
-#   - usa imagens próprias (wallpapers, GRUB, tela de login) se existirem nas
-#     pastas de "imagens/"; pastas vazias são ignoradas e a build continua.
+#   - procura recursos visuais opcionais em assets/, separados por finalidade;
+#     o script NÃO cria esses diretórios: o mantenedor deve prepará-los;
+#   - aceita pacotes .deb locais opcionais em debfiles/.
+#
+# Estrutura opcional esperada (o script apenas procura; não cria):
+#   assets/wallpapers/         wallpapers XFCE (.png/.jpg/.jpeg/.svg)
+#   assets/grub/               iso.png (GRUB da ISO), installed.png (GRUB instalado)
+#   assets/lightdm/            fundo LightDM (.png/.jpg/.jpeg; primeiro arquivo)
+#   assets/calamares/branding/ conteúdo de branding do Calamares
+#   assets/branding/           recursos gerais em /usr/share/pixmaps/fatech/
+#   debfiles/                  pacotes .deb locais
 #
 # Requisitos: host Debian (ou derivado), executado como root.
 #
 # Uso:
-#   sudo ./build-distro.sh
-#   sudo DEBIAN_RELEASE=trixie DISTRO_VERSION=rc2 ./build-distro.sh
+#   sudo ./build-fatech-4.sh
+#   sudo DEBIAN_RELEASE=trixie DISTRO_VERSION=1.0.0-rc-2 RELEASE_NAME=curupira ./build-fatech-4.sh
 #
 set -Eeuo pipefail
 trap 'echo "ERRO: falha na linha ${LINENO} (comando: ${BASH_COMMAND})" >&2' ERR
@@ -31,7 +39,9 @@ trap 'echo "ERRO: falha na linha ${LINENO} (comando: ${BASH_COMMAND})" >&2' ERR
 # ==============================================================================
 DISTRO_NAME="${DISTRO_NAME:-FaTech}"      # nome de exibição (sem aspas, $, \ ou crase)
 DISTRO_ID="${DISTRO_ID:-fatech}"           # minúsculas/números/hífen: hostname e nome da ISO
-DISTRO_VERSION="${DISTRO_VERSION:-rc1}"
+DISTRO_VERSION="${DISTRO_VERSION:-1.0.0-rc-1}"
+DEBIAN_VERSION="${DEBIAN_VERSION:-13}"       # número da versão-base (Trixie = 13)
+RELEASE_NAME="${RELEASE_NAME:-curupira}"      # nome folclórico; substitua quando necessário
 DISTRO_URL="${DISTRO_URL:-}"              # opcional: página do projeto (vai para o os-release)
 DEBIAN_RELEASE="${DEBIAN_RELEASE:-trixie}"
 ARCH="${ARCH:-amd64}"
@@ -50,22 +60,28 @@ LIVE_PASSWORD="${LIVE_PASSWORD:-fatech}"   # senha PÚBLICA: serve só para a se
 
 # Pacotes (listas separadas por espaço)
 LIVE_PACKAGES="live-boot live-config"
+# Base: instalador e módulos do GRUB (BIOS e UEFI).
+BASE_PACKAGES="calamares calamares-settings-debian grub-common grub-pc-bin grub-efi-amd64-bin efibootmgr squashfs-tools rsync"
 DESKTOP_PACKAGES="xorg xfce4 xfce4-goodies lightdm lightdm-gtk-greeter network-manager network-manager-gnome"
-# O Calamares roda grub-install no sistema instalado, então os módulos do GRUB
-# (BIOS e UEFI) precisam estar dentro da imagem.
-INSTALLER_PACKAGES="calamares calamares-settings-debian grub-common grub-pc-bin grub-efi-amd64-bin efibootmgr"
-# Com --no-install-recommends, itens como ca-certificates e locales precisam ser
-# pedidos de forma explícita. Para firmware: firmware-linux-free firmware-misc-nonfree
-EXTRA_PACKAGES="sudo vim curl wget ca-certificates locales keyboard-configuration console-setup fish"
+# FaTech: ferramentas e configurações adicionais. Com --no-install-recommends,
+# itens como ca-certificates e locales precisam ser pedidos explicitamente.
+FATECH_PACKAGES="sudo vim curl wget ca-certificates locales keyboard-configuration console-setup fish"
 
 # Diretórios e saída
 BASE_DIR="$(pwd)"
-IMAGES_DIR="${IMAGES_DIR:-${BASE_DIR}/imagens}"   # imagens opcionais (veja abaixo)
+ASSETS_DIR="${ASSETS_DIR:-${BASE_DIR}/assets}"       # recursos visuais opcionais
+WALLPAPERS_DIR="${ASSETS_DIR}/wallpapers"
+GRUB_ASSETS_DIR="${ASSETS_DIR}/grub"
+LIGHTDM_ASSETS_DIR="${ASSETS_DIR}/lightdm"
+CALAMARES_ASSETS_DIR="${ASSETS_DIR}/calamares"
+CALAMARES_BRANDING_DIR="${CALAMARES_ASSETS_DIR}/branding"
+BRANDING_ASSETS_DIR="${ASSETS_DIR}/branding"
+DEBFILES_DIR="${DEBFILES_DIR:-${BASE_DIR}/debfiles}" # pacotes .deb locais opcionais
 WORK_DIR="${BASE_DIR}/work"
 CHROOT_DIR="${WORK_DIR}/chroot"
 ISO_DIR="${WORK_DIR}/iso"
 CACHE_DIR="${BASE_DIR}/cache"                    # cache do debootstrap (acelera rebuilds)
-OUTPUT_ISO="${BASE_DIR}/${DISTRO_ID}-${DISTRO_VERSION}-${ARCH}.iso"
+OUTPUT_ISO="${BASE_DIR}/${DISTRO_ID}-${DISTRO_VERSION}_deb${DEBIAN_VERSION}_${RELEASE_NAME}.iso"
 LOG_FILE="${BASE_DIR}/build-${DISTRO_ID}.log"
 MIN_FREE_GB="${MIN_FREE_GB:-10}"
 SQUASHFS_COMP="${SQUASHFS_COMP:-xz}"             # xz = menor; zstd = bem mais rápido para testes
@@ -113,10 +129,12 @@ trap 'exit 143' TERM
 # ==============================================================================
 # VERIFICAÇÕES INICIAIS
 # ==============================================================================
-[[ $EUID -eq 0 ]] || die "execute como root (sudo ./build-distro.sh)."
+[[ $EUID -eq 0 ]] || die "execute como root (sudo ./build-fatech-4.sh)."
 [[ -r /etc/debian_version ]] || die "o host precisa ser Debian ou derivado (o script usa apt-get e debootstrap)."
 [[ "${ARCH}" == "amd64" ]] || die "este script só monta GRUB para amd64 (ARCH='${ARCH}')."
 [[ "${DISTRO_ID}" =~ ^[a-z0-9][a-z0-9-]*$ ]] || die "DISTRO_ID inválido: use minúsculas, números e hífen."
+[[ "${DEBIAN_VERSION}" =~ ^[0-9]+$ ]] || die "DEBIAN_VERSION inválida: use apenas números."
+[[ "${RELEASE_NAME}" =~ ^[a-z0-9][a-z0-9-]*$ ]] || die "RELEASE_NAME inválido: use minúsculas, números e hífen."
 [[ "${DISTRO_NAME}" != *[\"\$\`\\]* ]] || die 'DISTRO_NAME não pode conter aspas, $, crase ou barra invertida.'
 [[ "${LIVE_USER}" =~ ^[a-z_][a-z0-9_-]*$ ]] || die "LIVE_USER inválido: use minúsculas, números, _ e -."
 [[ -n "${LIVE_PASSWORD}" ]] || die "LIVE_PASSWORD não pode ser vazio."
@@ -130,13 +148,23 @@ if (( avail_kb < MIN_FREE_GB * 1024 * 1024 )); then
     die "pouco espaço livre em ${BASE_DIR}: $((avail_kb / 1024 / 1024)) GB (mínimo ${MIN_FREE_GB} GB)."
 fi
 
-# Pastas de imagens (todas opcionais). Coloque os arquivos nelas e rode de novo;
-# pastas vazias são ignoradas e a build segue normalmente.
-mkdir -p "${IMAGES_DIR}/wallpapers" "${IMAGES_DIR}/grub" "${IMAGES_DIR}/login"
-say "Imagens opcionais em ${IMAGES_DIR}/"
-echo "    wallpapers/  .png .jpg .jpeg .svg  (todas ficam disponíveis; 'padrao.*' vira o padrão)"
-echo "    grub/        iso.png (menu da ISO) e instalado.png (GRUB do sistema instalado)"
-echo "    login/       uma imagem .png/.jpg para o fundo da tela de login (LightDM)"
+# Os diretórios de recursos são responsabilidade do mantenedor. O script
+# apenas os procura; não cria assets/, seus subdiretórios nem debfiles/.
+say "Verificando diretórios opcionais do mantenedor..."
+for asset_dir in "${WALLPAPERS_DIR}" "${GRUB_ASSETS_DIR}" \
+                 "${LIGHTDM_ASSETS_DIR}" "${CALAMARES_BRANDING_DIR}" \
+                 "${BRANDING_ASSETS_DIR}"; do
+    if [[ -d "${asset_dir}" ]]; then
+        echo "    encontrado: ${asset_dir}"
+    else
+        echo "    ausente: ${asset_dir} (etapa correspondente será ignorada)"
+    fi
+done
+if [[ -d "${DEBFILES_DIR}" ]]; then
+    echo "    encontrado: ${DEBFILES_DIR}"
+else
+    echo "    ausente: ${DEBFILES_DIR} (pacotes .deb locais serão ignorados)"
+fi
 
 # ==============================================================================
 # 1. DEPENDÊNCIAS DO HOST E PREPARAÇÃO
@@ -159,73 +187,140 @@ debootstrap --arch="${ARCH}" --cache-dir="${CACHE_DIR}" --include=ca-certificate
     "${DEBIAN_RELEASE}" "${CHROOT_DIR}" "${MIRROR}"
 
 # ------------------------------------------------------------------------------
-# Imagens próprias (opcionais): copia o que existir e ignora o que faltar.
+# Pacotes .deb próprios (opcionais): copia apenas arquivos .deb diretamente
+# encontrados em debfiles/ para instalação posterior dentro do chroot.
 # ------------------------------------------------------------------------------
-say "Verificando imagens próprias..."
+say "Verificando pacotes .deb locais..."
+shopt -s nullglob
+local_debs=("${DEBFILES_DIR}"/*.deb)
+shopt -u nullglob
+if [[ -d "${DEBFILES_DIR}" && ${#local_debs[@]} -gt 0 ]]; then
+    install -d -m 0755 "${CHROOT_DIR}/tmp/debfiles"
+    install -m 0644 "${local_debs[@]}" "${CHROOT_DIR}/tmp/debfiles/"
+    echo "    ${#local_debs[@]} pacote(s) .deb encontrado(s) em ${DEBFILES_DIR}/"
+else
+    echo "    nenhum pacote .deb encontrado em ${DEBFILES_DIR}/; instalação local ignorada"
+fi
+
+# ------------------------------------------------------------------------------
+# Recursos visuais opcionais. Cada origem tem uma finalidade explícita.
+# Os diretórios de origem são criados/preenchidos pelo mantenedor, nunca aqui.
+# ------------------------------------------------------------------------------
+say "Instalando recursos visuais opcionais..."
+
 WALLPAPER_DEFAULT=""
 LOGIN_BG=""
 GRUB_BG=""
 ISO_GFX=""
 BG_DIR="${CHROOT_DIR}/usr/share/backgrounds/fatech"
 
-shopt -s nullglob nocaseglob
-wallpapers=("${IMAGES_DIR}/wallpapers"/*.{png,jpg,jpeg,svg})
-login_imgs=("${IMAGES_DIR}/login"/*.{png,jpg,jpeg})
-shopt -u nocaseglob
+# Wallpapers: todos os arquivos compatíveis ficam disponíveis no XFCE.
+install_wallpapers() {
+    local files=() f base
+    [[ -d "${WALLPAPERS_DIR}" ]] || { echo "    wallpapers: diretório ausente; ignorado"; return 0; }
+    shopt -s nullglob nocaseglob
+    files=("${WALLPAPERS_DIR}"/*.{png,jpg,jpeg,svg})
+    shopt -u nullglob nocaseglob
+    (( ${#files[@]} )) || { echo "    wallpapers: diretório vazio/sem formatos aceitos; ignorado"; return 0; }
 
-# Wallpapers: todos vão para /usr/share/backgrounds/fatech
-if (( ${#wallpapers[@]} )); then
     install -d -m 0755 "${BG_DIR}"
-    install -m 0644 "${wallpapers[@]}" "${BG_DIR}/"
-    for w in "${wallpapers[@]}"; do
-        base="${w##*/}"
+    install -m 0644 "${files[@]}" "${BG_DIR}/"
+    for f in "${files[@]}"; do
+        base="${f##*/}"
         if [[ "${base,,}" == padrao.* && "${base}" =~ ^[A-Za-z0-9._-]+$ ]]; then
             WALLPAPER_DEFAULT="${base}"
             break
         fi
     done
     if [[ -z "${WALLPAPER_DEFAULT}" ]]; then
-        base="${wallpapers[0]##*/}"
+        base="${files[0]##*/}"
         if [[ "${base}" =~ ^[A-Za-z0-9._-]+$ ]]; then
             WALLPAPER_DEFAULT="${base}"
         else
-            warn "nome de arquivo com caracteres especiais (${base}); use só letras, números, ponto, _ e -. Nenhum wallpaper será o padrão."
+            warn "nome de wallpaper inválido (${base}); nenhum será definido como padrão."
         fi
     fi
-    echo "    wallpapers: ${#wallpapers[@]} arquivo(s); padrão: ${WALLPAPER_DEFAULT:-nenhum}"
-else
-    echo "    wallpapers: nenhum (ignorado)"
-fi
+    echo "    wallpapers: ${#files[@]} arquivo(s); padrão: ${WALLPAPER_DEFAULT:-não definido}"
+}
 
-# Fundo da tela de login
-if (( ${#login_imgs[@]} )); then
-    ext="${login_imgs[0]##*.}"; ext="${ext,,}"
+# LightDM: utiliza o primeiro arquivo encontrado como fundo do greeter.
+install_lightdm_background() {
+    local files=() ext
+    [[ -d "${LIGHTDM_ASSETS_DIR}" ]] || { echo "    LightDM: diretório ausente; ignorado"; return 0; }
+    shopt -s nullglob nocaseglob
+    files=("${LIGHTDM_ASSETS_DIR}"/*.{png,jpg,jpeg})
+    shopt -u nullglob nocaseglob
+    (( ${#files[@]} )) || { echo "    LightDM: nenhum PNG/JPG/JPEG; ignorado"; return 0; }
+    ext="${files[0]##*.}"; ext="${ext,,}"
     install -d -m 0755 "${BG_DIR}"
-    install -m 0644 "${login_imgs[0]}" "${BG_DIR}/login.${ext}"
+    install -m 0644 "${files[0]}" "${BG_DIR}/login.${ext}"
     LOGIN_BG="login.${ext}"
-    echo "    login: ${login_imgs[0]##*/}"
-else
-    echo "    login: nenhuma (ignorado)"
-fi
+    echo "    LightDM: ${files[0]##*/}"
+}
 
-# GRUB do sistema instalado
-if [[ -f "${IMAGES_DIR}/grub/instalado.png" ]]; then
-    install -d -m 0755 "${BG_DIR}"
-    install -m 0644 "${IMAGES_DIR}/grub/instalado.png" "${BG_DIR}/grub.png"
-    GRUB_BG="grub.png"
-    echo "    grub (instalado): instalado.png"
-else
-    echo "    grub (instalado): nenhuma (ignorado)"
-fi
+# GRUB do sistema instalado e GRUB do menu da ISO usam arquivos distintos.
+install_grub_backgrounds() {
+    # Para o GRUB instalado, aceitamos installed.png (nome recomendado) ou
+    # grub.png (nome alternativo). O arquivo é copiado para dentro do sistema.
+    local installed_bg=""
+    if [[ -f "${GRUB_ASSETS_DIR}/installed.png" ]]; then
+        installed_bg="${GRUB_ASSETS_DIR}/installed.png"
+    elif [[ -f "${GRUB_ASSETS_DIR}/grub.png" ]]; then
+        installed_bg="${GRUB_ASSETS_DIR}/grub.png"
+    fi
 
-# Menu do GRUB da ISO
-if [[ -f "${IMAGES_DIR}/grub/iso.png" ]]; then
-    install -m 0644 "${IMAGES_DIR}/grub/iso.png" "${ISO_DIR}/boot/grub/fatech.png"
-    ISO_GFX=$'insmod all_video\ninsmod gfxterm\ninsmod png\nset gfxmode=auto\nterminal_output gfxterm\nbackground_image /boot/grub/fatech.png\n'
-    echo "    grub (ISO): iso.png"
-else
-    echo "    grub (ISO): nenhuma (ignorado)"
-fi
+    if [[ -n "${installed_bg}" ]]; then
+        install -d -m 0755 "${BG_DIR}"
+        install -m 0644 "${installed_bg}" "${BG_DIR}/grub.png"
+        GRUB_BG="grub.png"
+        echo "    GRUB instalado: ${installed_bg##*/} -> /usr/share/backgrounds/fatech/grub.png"
+    else
+        echo "    GRUB instalado: assets/grub/installed.png (ou grub.png) ausente; ignorado"
+    fi
+
+    if [[ -f "${GRUB_ASSETS_DIR}/iso.png" ]]; then
+        install -m 0644 "${GRUB_ASSETS_DIR}/iso.png" "${ISO_DIR}/boot/grub/fatech.png"
+        # As quebras de linha são reais; GRUB precisa receber cada comando
+        # em sua própria linha, não uma sequência literal de caracteres \n.
+        ISO_GFX=$'insmod all_video\ninsmod gfxterm\ninsmod png\nset gfxmode=auto\nterminal_output gfxterm\nbackground_image /boot/grub/fatech.png\n'
+        echo "    GRUB da ISO: iso.png -> /boot/grub/fatech.png"
+    else
+        echo "    GRUB da ISO: assets/grub/iso.png ausente; ignorado"
+    fi
+}
+
+# Branding geral: disponibiliza os arquivos em um local próprio do FaTech.
+install_general_branding() {
+    [[ -d "${BRANDING_ASSETS_DIR}" ]] || { echo "    branding geral: diretório ausente; ignorado"; return 0; }
+    local files=()
+    shopt -s dotglob nullglob
+    files=("${BRANDING_ASSETS_DIR}"/*)
+    shopt -u dotglob nullglob
+    (( ${#files[@]} )) || { echo "    branding geral: diretório vazio; ignorado"; return 0; }
+    install -d -m 0755 "${CHROOT_DIR}/usr/share/pixmaps/fatech"
+    cp -a "${files[@]}" "${CHROOT_DIR}/usr/share/pixmaps/fatech/"
+    echo "    branding geral: ${#files[@]} item(ns) em /usr/share/pixmaps/fatech/"
+}
+
+# Branding do Calamares: apenas prepara os arquivos em uma área temporária.
+# A instalação/configuração é feita dentro do chroot depois de instalar o pacote.
+install_calamares_branding() {
+    [[ -d "${CALAMARES_BRANDING_DIR}" ]] || { echo "    Calamares: assets/calamares/branding/ ausente; ignorado"; return 0; }
+    local files=()
+    shopt -s dotglob nullglob
+    files=("${CALAMARES_BRANDING_DIR}"/*)
+    shopt -u dotglob nullglob
+    (( ${#files[@]} )) || { echo "    Calamares: diretório vazio; ignorado"; return 0; }
+    install -d -m 0755 "${CHROOT_DIR}/tmp/fatech-calamares-branding"
+    cp -a "${files[@]}" "${CHROOT_DIR}/tmp/fatech-calamares-branding/"
+    echo "    Calamares: ${#files[@]} item(ns) preparados para instalação no chroot"
+}
+
+install_wallpapers
+install_lightdm_background
+install_grub_backgrounds
+install_general_branding
+install_calamares_branding
 
 # ==============================================================================
 # 3. CONFIGURAÇÃO DENTRO DO CHROOT
@@ -281,14 +376,67 @@ apt-get update
 
 echo ">>> [chroot] Ferramentas live..."
 # shellcheck disable=SC2086
-apt-get install -y --no-install-recommends ${LIVE_PACKAGES}
+apt-get install -y ${LIVE_PACKAGES}
 
 echo ">>> [chroot] Kernel do Debian (linux-image-${ARCH})..."
 apt-get install -y "linux-image-${ARCH}"
 
-echo ">>> [chroot] Desktop, instalador e extras..."
+echo ">>> [chroot] Pacotes da base (instalador)..."
 # shellcheck disable=SC2086
-apt-get install -y --no-install-recommends ${DESKTOP_PACKAGES} ${INSTALLER_PACKAGES} ${EXTRA_PACKAGES}
+apt-get install -y ${BASE_PACKAGES}
+
+# Branding próprio do Calamares: os pacotes já foram instalados, portanto
+# settings.conf e a estrutura de /etc/calamares já podem existir.
+if [[ -d /tmp/fatech-calamares-branding ]]; then
+    install -d -m 0755 /etc/calamares/branding/fatech
+    cp -a /tmp/fatech-calamares-branding/. /etc/calamares/branding/fatech/
+    if [[ -f /etc/calamares/settings.conf ]] \
+       && grep -Eq '^[[:space:]]*branding:' /etc/calamares/settings.conf; then
+        sed -i -E 's|^[[:space:]]*branding:.*|branding: fatech|' /etc/calamares/settings.conf
+        echo ">>> [chroot] Branding do Calamares instalado e selecionado (fatech)."
+    else
+        echo "AVISO [chroot]: branding copiado, mas settings.conf não possui chave 'branding:'; seleção manual necessária." >&2
+    fi
+fi
+
+echo ">>> [chroot] Desktop..."
+# shellcheck disable=SC2086
+apt-get install -y ${DESKTOP_PACKAGES}
+
+echo ">>> [chroot] Pacotes específicos do FaTech..."
+# shellcheck disable=SC2086
+apt-get install -y ${FATECH_PACKAGES}
+
+# Pacotes .deb fornecidos pelo mantenedor. Usamos apt-get install com os
+# caminhos dos arquivos locais: assim o APT resolve dependências dos .deb
+# junto com os pacotes dos repositórios, em vez de dpkg -i seguido de uma
+# tentativa de reparo que poderia remover o pacote recém-desempacotado.
+local_debs=(/tmp/debfiles/*.deb)
+kernel_deb_found=false
+if (( ${#local_debs[@]} )); then
+    echo ">>> [chroot] ${#local_debs[@]} pacote(s) .deb local(is) encontrado(s):"
+    for deb in "${local_debs[@]}"; do
+        echo "    - ${deb##*/}"
+        dpkg-deb -f "$deb" Package Version Architecture || {
+            echo "ERRO [chroot]: arquivo .deb inválido: ${deb##*/}" >&2
+            exit 1
+        }
+        if [[ "${deb##*/}" == linux-kernel*.deb ]]; then
+            kernel_deb_found=true
+        fi
+    done
+
+    echo ">>> [chroot] Instalando pacotes .deb locais e resolvendo dependências..."
+    apt-get install -y "${local_debs[@]}"
+
+    if [[ "${kernel_deb_found}" == true ]]; then
+        echo ">>> [chroot] Pacote linux-kernel*.deb detectado; regenerando configuração do GRUB..."
+        install -d -m 0755 /boot/grub
+        grub-mkconfig -o /boot/grub/grub.cfg
+    fi
+else
+    echo ">>> [chroot] Nenhum .deb local encontrado em /tmp/debfiles; etapa ignorada."
+fi
 
 echo ">>> [chroot] Usuário ${LIVE_USER}..."
 # Só entram no -G os grupos que existem (o useradd falha se algum não existir).
@@ -412,6 +560,7 @@ operations:
       - 'live-config'
       - 'live-config-systemd'
       - 'live-tools'
+      - 'squashfs-tools'
 EOF_PKGS
 
 # O usuário da sessão live não deve ir para o sistema instalado (a senha é pública).
@@ -425,15 +574,47 @@ if [[ -f /etc/calamares/settings.conf ]] && ! grep -q removeuser /etc/calamares/
     echo "                o usuário ${LIVE_USER} (senha pública) ficará no sistema instalado." >&2
 fi
 
-# Shell padrão dos usuários criados pelo Calamares (só se o módulo aceitar userShell).
+# Configuração do módulo users do Calamares.
+# Preservamos o arquivo fornecido pelo pacote e alteramos apenas o necessário.
 users_conf=/etc/calamares/modules/users.conf
-if [[ -f "${users_conf}" ]] && grep -Eq '^[#[:space:]]*userShell:' "${users_conf}" \
-   && grep -qx /usr/bin/fish /etc/shells; then
+if [[ -f "${users_conf}" ]]; then
     divert_file "${users_conf}"
     cp "${users_conf}.debian" "${users_conf}"
-    sed -i -E 's|^[#[:space:]]*userShell:.*|userShell: /usr/bin/fish|' "${users_conf}"
+
+    # O shell fish é opcional; se a chave existir no arquivo da versão instalada,
+    # ajustamos seu valor sem descartar as demais opções do módulo.
+    if grep -Eq '^[#[:space:]]*userShell:' "${users_conf}" \
+       && grep -qx /usr/bin/fish /etc/shells; then
+        sed -i -E 's|^[#[:space:]]*userShell:.*|userShell: /usr/bin/fish|' "${users_conf}"
+    else
+        echo "AVISO [chroot]: users.conf sem userShell ou fish indisponível; usuários criados no instalador ficam com o shell padrão." >&2
+    fi
+
+    # Estas opções permitem senhas fracas no ambiente acadêmico/laboratorial.
+    # Só acrescentamos o bloco quando as chaves ainda não existem, evitando
+    # duplicar chaves YAML que já possam ter sido personalizadas pelo pacote.
+    if ! grep -Eq '^[[:space:]]*allowWeakPasswords:' "${users_conf}" \
+       && ! grep -Eq '^[[:space:]]*passwordRequirements:' "${users_conf}"; then
+        cat >> "${users_conf}" <<'EOF_WEAK_PASSWORDS'
+
+# FaTech: permite senhas simples em ambientes de laboratório.
+allowWeakPasswords: true
+allowWeakPasswordsDefault: true
+
+passwordRequirements:
+    minLength: -1
+    maxLength: -1
+    libpwquality:
+        - dictcheck=0
+        - minlen=0
+        - minclass=0
+EOF_WEAK_PASSWORDS
+        echo ">>> [chroot] users.conf: política de senhas fracas habilitada."
+    else
+        echo "AVISO [chroot]: users.conf já contém parte das chaves de política de senha; bloco não duplicado. Revise-o manualmente." >&2
+    fi
 else
-    echo "AVISO [chroot]: users.conf sem userShell; usuários criados no instalador ficam com o bash." >&2
+    echo "AVISO [chroot]: ${users_conf} não encontrado; configurações personalizadas de usuários ignoradas." >&2
 fi
 
 echo "${DISTRO_ID}" > /etc/hostname
@@ -445,7 +626,7 @@ rm -f /usr/sbin/policy-rc.d
 : > /etc/machine-id                  # cada instalação/boot gera o seu próprio
 rm -f /var/lib/dbus/machine-id
 rm -f /etc/resolv.conf               # veio do host; o NetworkManager recria
-rm -rf /var/lib/apt/lists/* /var/tmp/* /root/.bash_history
+rm -rf /var/lib/apt/lists/* /var/tmp/* /root/.bash_history /tmp/debfiles /tmp/fatech-calamares-branding
 CHROOT_EOF
 chmod +x "${CHROOT_DIR}/tmp/configure_chroot.sh"
 
@@ -458,8 +639,8 @@ chroot "${CHROOT_DIR}" /usr/bin/env -i \
     DISTRO_VERSION="${DISTRO_VERSION}" DISTRO_URL="${DISTRO_URL}" \
     LIVE_USER="${LIVE_USER}" LIVE_PASSWORD="${LIVE_PASSWORD}" \
     WALLPAPER_DEFAULT="${WALLPAPER_DEFAULT}" LOGIN_BG="${LOGIN_BG}" GRUB_BG="${GRUB_BG}" \
-    LIVE_PACKAGES="${LIVE_PACKAGES}" DESKTOP_PACKAGES="${DESKTOP_PACKAGES}" \
-    INSTALLER_PACKAGES="${INSTALLER_PACKAGES}" EXTRA_PACKAGES="${EXTRA_PACKAGES}" \
+    LIVE_PACKAGES="${LIVE_PACKAGES}" BASE_PACKAGES="${BASE_PACKAGES}" \
+    DESKTOP_PACKAGES="${DESKTOP_PACKAGES}" FATECH_PACKAGES="${FATECH_PACKAGES}" \
     /tmp/configure_chroot.sh
 rm -f "${CHROOT_DIR}/tmp/configure_chroot.sh"
 
@@ -496,7 +677,8 @@ mksquashfs "${CHROOT_DIR}" "${ISO_DIR}/live/filesystem.squashfs" "${squash_opts[
 # 5. GRUB E ISO HÍBRIDA
 # ==============================================================================
 say "7/8 Configurando o GRUB da ISO..."
-LIVE_PARAMS="boot=live components locales=${LIVE_LOCALE} keyboard-layouts=${LIVE_KEYBOARD} timezone=${LIVE_TIMEZONE} username=${LIVE_USER} hostname=${DISTRO_ID}"
+# Modo live agora solicita usuário e senha
+LIVE_PARAMS="boot=live components locales=${LIVE_LOCALE} keyboard-layouts=${LIVE_KEYBOARD} timezone=${LIVE_TIMEZONE} username=${LIVE_USER} hostname=${DISTRO_ID} noautologin"
 cat > "${ISO_DIR}/boot/grub/grub.cfg" <<EOF
 set default="0"
 set timeout=5
