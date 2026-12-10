@@ -40,8 +40,8 @@ Presentation
         Text {
             anchors.horizontalCenter: background1.horizontalCenter
             anchors.top: background1.bottom
-            text: qsTr("Welcome to Debian GNU/Linux.<br/>"+
-                  "The rest of the installation is automated and should complete in a few minutes.")
+            text: qsTr("Bem-vindo ao FaTech GNU/Linux.<br/>"+
+           	  "O restante da instalação será realizado automaticamente e deverá ser concluído em alguns minutos.")
             wrapMode: Text.WordWrap
             width: 600
             horizontalAlignment: Text.Center
