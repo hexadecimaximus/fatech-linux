@@ -90,6 +90,6 @@ a encontrar o seu lugar.
 
 Problemas, sugestões ou dúvidas podem ser enviados para:
 
-rodcesar.freitas@gmail.com
+https://github.com/hexadecimaximus/fatech-linux/issues
 
 Toda contribuição é bem-vinda.
