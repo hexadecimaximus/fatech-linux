@@ -1,0 +1,39 @@
+---
+componentName:   fatech
+welcomeStyleCalamares: true
+welcomeExpandingLogo: true
+windowExpanding: normal
+windowSize: 800px,580px
+windowPlacement: center
+
+strings:
+    productName:         FaTech GNU/Linux
+    shortProductName:    FaTech
+    version:             1.0.0
+    shortVersion:        1
+    versionedName:       FaTech 1.0.0-RC2
+    shortVersionedName:  FaTech 1.0.0-RC2
+    bootloaderEntryName: FaTech
+    productUrl:          https://debian.org
+    supportUrl:          https://www.debian.org/support
+    knownIssuesUrl:      https://bugs.debian.org
+    releaseNotesUrl:     https://www.debian.org/releases/trixie/releasenotes
+    donateUrl:           https://www.debian.org
+
+sidebar: widget
+navigation: widget
+
+images:
+    productLogo:         "fatech-logo.png"
+    productIcon:         "fatech-logo.png"
+    productWelcome:      "welcome.jpg"
+
+slideshow:               "show.qml"
+
+style:
+   SidebarBackground:       "#B71C1C"
+   SidebarText:             "#FFFFFF"
+   SidebarTextCurrent:      "#FFFFFF"
+   SidebarBackgroundCurrent: "#D32F2F"
+
+slideshowAPI: 2

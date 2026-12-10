@@ -1,0 +1,10 @@
+Package: fatech-calamares-settings
+Version: 1.0.0
+Architecture: all
+Maintainer: FaTech Linux <rodcesar.freitas@gmail.com>
+Depends: calamares, rsync, cryptsetup, libglib2.0-bin, keyutils, pkexec, qml-module-qtquick-window2, qml-module-qtquick2, dconf-gsettings-backend | gsettings-backend
+Section: utils
+Priority: optional
+Description: FaTech branding and settings for Calamares
+ Custom branding, configuration and supporting files for the
+ Calamares installer used by FaTech GNU/Linux.
