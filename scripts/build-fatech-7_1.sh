@@ -457,6 +457,25 @@ else
 fi
 usermod -s /bin/bash root
 
+# Remove o usuário da sessão live no primeiro boot do sistema INSTALADO.
+cat > /etc/systemd/system/fatech-remove-live-user.service <<EOF_SVC
+[Unit]
+Description=Remove o usuario da sessao live do sistema instalado
+ConditionKernelCommandLine=!boot=live
+ConditionPathExists=/home/${LIVE_USER}
+Before=display-manager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/sbin/userdel -r ${LIVE_USER}
+ExecStartPost=/bin/systemctl disable fatech-remove-live-user.service
+
+[Install]
+WantedBy=multi-user.target
+EOF_SVC
+systemctl enable fatech-remove-live-user.service
+
+
 echo ">>> [chroot] Branding (dpkg-divert)..."
 
 # /etc/os-release costuma ser um link para /usr/lib/os-release; desviamos o
