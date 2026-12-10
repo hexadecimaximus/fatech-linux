@@ -529,7 +529,7 @@ fi
 mkdir -p /etc/default/grub.d
 cat > /etc/default/grub.d/10-distro.cfg <<EOF_GRUB
 GRUB_DISTRIBUTOR="${DISTRO_NAME}"
-GRUB_CMDLINE_LINUX_DEFAULT="quiet"
+GRUB_CMDLINE_LINUX_DEFAULT=""
 EOF_GRUB
 if [[ -n "${GRUB_BG}" ]]; then
     echo "GRUB_BACKGROUND=\"/usr/share/backgrounds/fatech/${GRUB_BG}\"" >> /etc/default/grub.d/10-distro.cfg
