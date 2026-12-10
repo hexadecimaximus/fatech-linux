@@ -569,19 +569,8 @@ cat > /etc/calamares/modules/removeuser.conf <<EOF_RMUSER
 ---
 username: ${LIVE_USER}
 EOF_RMUSER
-settings=/etc/calamares/settings.conf
-if [[ -f "$settings" ]] && ! grep -q removeuser "$settings"; then
-    awk '
-      /^[[:space:]]*(-[[:space:]]*)?exec:/ { in_exec=1 }
-      /^[[:space:]]*(-[[:space:]]*)?show:/ { in_exec=0 }
-      { print }
-      in_exec && /^[[:space:]]*-[[:space:]]+users[[:space:]]*$/ {
-          match($0, /^[[:space:]]*/); printf "%s- removeuser\n", substr($0, 1, RLENGTH)
-      }
-    ' "$settings" > "$settings.new" && mv "$settings.new" "$settings"
-fi
-if ! grep -q removeuser "$settings" 2>/dev/null; then
-    echo "AVISO [chroot]: não consegui inserir o removeuser no settings.conf;" >&2
+if [[ -f /etc/calamares/settings.conf ]] && ! grep -q removeuser /etc/calamares/settings.conf; then
+    echo "AVISO [chroot]: o módulo removeuser não consta no settings.conf do Calamares;" >&2
     echo "                o usuário ${LIVE_USER} (senha pública) ficará no sistema instalado." >&2
 fi
 
