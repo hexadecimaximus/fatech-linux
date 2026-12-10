@@ -96,4 +96,4 @@ acadêmica da sua instituição em trabalhos de disciplina.
 
 Dúvidas sobre esta política podem ser enviadas para:
 
-rodrigo.freitas2@aluno.cps.sp.gov.br
+https://github.com/hexadecimaximus/fatech-linux/issues

@@ -16,7 +16,7 @@ licença.
 ## O que é a versão oficial
 Só é a versão oficial do FaTech o que estiver publicado nos endereços abaixo e  
 assinado com a chave do projeto:  
-- Repositório: [endereço]  
+- Repositório: https://github.com/hexadecimaximus/fatech-linux  
 - Downloads: [endereço]  
 - Chave de assinatura: [impressão digital da chave]  
 
