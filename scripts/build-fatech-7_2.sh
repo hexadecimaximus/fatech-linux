@@ -376,14 +376,14 @@ apt-get update
 
 echo ">>> [chroot] Ferramentas live..."
 # shellcheck disable=SC2086
-apt-get install -y ${LIVE_PACKAGES}
+apt-get install -y --no-install-recommends ${LIVE_PACKAGES}
 
 echo ">>> [chroot] Kernel do Debian (linux-image-${ARCH})..."
 apt-get install -y "linux-image-${ARCH}"
 
 echo ">>> [chroot] Pacotes da base (instalador)..."
 # shellcheck disable=SC2086
-apt-get install -y ${BASE_PACKAGES}
+apt-get install -y --no-install-recommends ${BASE_PACKAGES}
 
 # Branding próprio do Calamares: os pacotes já foram instalados, portanto
 # settings.conf e a estrutura de /etc/calamares já podem existir.
@@ -401,11 +401,11 @@ fi
 
 echo ">>> [chroot] Desktop..."
 # shellcheck disable=SC2086
-apt-get install -y ${DESKTOP_PACKAGES}
+apt-get install -y --no-install-recommends ${DESKTOP_PACKAGES}
 
 echo ">>> [chroot] Pacotes específicos do FaTech..."
 # shellcheck disable=SC2086
-apt-get install -y ${FATECH_PACKAGES}
+apt-get install -y --no-install-recommends ${FATECH_PACKAGES}
 
 # Pacotes .deb fornecidos pelo mantenedor. Usamos apt-get install com os
 # caminhos dos arquivos locais: assim o APT resolve dependências dos .deb
@@ -427,7 +427,7 @@ if (( ${#local_debs[@]} )); then
     done
 
     echo ">>> [chroot] Instalando pacotes .deb locais e resolvendo dependências..."
-    apt-get install -y "${local_debs[@]}"
+    apt-get install -y --no-install-recommends "${local_debs[@]}"
 
     if [[ "${kernel_deb_found}" == true ]]; then
         echo ">>> [chroot] Pacote linux-kernel*.deb detectado; regenerando configuração do GRUB..."
@@ -548,7 +548,7 @@ fi
 mkdir -p /etc/default/grub.d
 cat > /etc/default/grub.d/10-distro.cfg <<EOF_GRUB
 GRUB_DISTRIBUTOR="${DISTRO_NAME}"
-GRUB_CMDLINE_LINUX_DEFAULT=""
+GRUB_CMDLINE_LINUX_DEFAULT="quiet"
 EOF_GRUB
 if [[ -n "${GRUB_BG}" ]]; then
     echo "GRUB_BACKGROUND=\"/usr/share/backgrounds/fatech/${GRUB_BG}\"" >> /etc/default/grub.d/10-distro.cfg
@@ -696,8 +696,7 @@ mksquashfs "${CHROOT_DIR}" "${ISO_DIR}/live/filesystem.squashfs" "${squash_opts[
 # 5. GRUB E ISO HÍBRIDA
 # ==============================================================================
 say "7/8 Configurando o GRUB da ISO..."
-# Modo live agora solicita usuário e senha
-LIVE_PARAMS="boot=live components locales=${LIVE_LOCALE} keyboard-layouts=${LIVE_KEYBOARD} timezone=${LIVE_TIMEZONE} username=${LIVE_USER} hostname=${DISTRO_ID} noautologin"
+LIVE_PARAMS="boot=live components locales=${LIVE_LOCALE} keyboard-layouts=${LIVE_KEYBOARD} timezone=${LIVE_TIMEZONE} username=${LIVE_USER} hostname=${DISTRO_ID}"
 cat > "${ISO_DIR}/boot/grub/grub.cfg" <<EOF
 set default="0"
 set timeout=5
