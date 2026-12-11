@@ -1,5 +1,5 @@
 ---
-componentName:   debian
+componentName:   fatech
 welcomeStyleCalamares: true
 welcomeExpandingLogo: true
 windowExpanding: normal
@@ -11,8 +11,8 @@ strings:
     shortProductName:    FaTech
     version:             1.0.0
     shortVersion:        1
-    versionedName:       FaTech 1.0.0-RC1
-    shortVersionedName:  FaTech 1.0.0-RC1
+    versionedName:       FaTech 1.0.0-RC2
+    shortVersionedName:  FaTech 1.0.0-RC2
     bootloaderEntryName: FaTech
     productUrl:          https://debian.org
     supportUrl:          https://www.debian.org/support
@@ -24,16 +24,16 @@ sidebar: widget
 navigation: widget
 
 images:
-    productLogo:         "debian-logo.png"
-    productIcon:         "debian-logo.png"
-    productWelcome:      "welcome.png"
+    productLogo:         "fatech-logo.png"
+    productIcon:         "fatech-logo.png"
+    productWelcome:      "welcome.jpg"
 
 slideshow:               "show.qml"
 
 style:
-   SidebarBackground:    "#26475b"
-   SidebarText:          "#FFFFFF"
-   SidebarTextCurrent:   "#fbfbfb"
-   SidebarBackgroundCurrent: "#265370"
+   SidebarBackground:       "#B71C1C"
+   SidebarText:             "#FFFFFF"
+   SidebarTextCurrent:      "#FFFFFF"
+   SidebarBackgroundCurrent: "#D32F2F"
 
 slideshowAPI: 2
