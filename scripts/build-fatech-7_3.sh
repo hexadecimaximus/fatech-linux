@@ -30,8 +30,8 @@
 # Requisitos: host Debian (ou derivado), executado como root.
 #
 # Uso:
-#   sudo ./build-fatech-4.sh
-#   sudo DEBIAN_RELEASE=trixie DISTRO_VERSION=1.0.0-rc-2 RELEASE_NAME=curupira ./build-fatech-4.sh
+#   sudo ./build-fatech-7_3.sh
+#   sudo DEBIAN_RELEASE=trixie DISTRO_VERSION=1.0.0-rc-2 RELEASE_NAME=rc2 ./build-fatech-7_3.sh
 #
 set -Eeuo pipefail
 trap 'echo "ERRO: falha na linha ${LINENO} (comando: ${BASH_COMMAND})" >&2' ERR
@@ -43,7 +43,7 @@ DISTRO_NAME="${DISTRO_NAME:-FaTech}"      # nome de exibição (sem aspas, $, \ 
 DISTRO_ID="${DISTRO_ID:-fatech}"           # minúsculas/números/hífen: hostname e nome da ISO
 DISTRO_VERSION="${DISTRO_VERSION:-1.0.0}"
 DEBIAN_VERSION="${DEBIAN_VERSION:-13}"       # número da versão-base (Trixie = 13)
-RELEASE_NAME="${RELEASE_NAME:-RC2}"      # nome folclórico; substitua quando necessário
+RELEASE_NAME="${RELEASE_NAME:-rc2}"      # nome folclórico; substitua quando necessário
 DISTRO_URL="${DISTRO_URL:-}"              # opcional: página do projeto (vai para o os-release)
 DEBIAN_RELEASE="${DEBIAN_RELEASE:-trixie}"
 ARCH="${ARCH:-amd64}"
