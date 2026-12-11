@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 #
-# build-fatech-4.sh — gera uma ISO live (BIOS + UEFI) baseada em Debian,
+# build-fatech-7_3.sh — gera uma ISO live (BIOS + UEFI) baseada em Debian,
 # usando debootstrap + SquashFS + GRUB.
+#
+# SPDX-License-Identifier: MIT
 #
 # Origem: rascunho gerado por IA (Gemini), reformado com ajuda do Claude
 # (Anthropic) e reformado/refinado com ajuda do ChatGPT (GPT-6).
@@ -39,9 +41,9 @@ trap 'echo "ERRO: falha na linha ${LINENO} (comando: ${BASH_COMMAND})" >&2' ERR
 # ==============================================================================
 DISTRO_NAME="${DISTRO_NAME:-FaTech}"      # nome de exibição (sem aspas, $, \ ou crase)
 DISTRO_ID="${DISTRO_ID:-fatech}"           # minúsculas/números/hífen: hostname e nome da ISO
-DISTRO_VERSION="${DISTRO_VERSION:-1.0.0-rc-1}"
+DISTRO_VERSION="${DISTRO_VERSION:-1.0.0}"
 DEBIAN_VERSION="${DEBIAN_VERSION:-13}"       # número da versão-base (Trixie = 13)
-RELEASE_NAME="${RELEASE_NAME:-curupira}"      # nome folclórico; substitua quando necessário
+RELEASE_NAME="${RELEASE_NAME:-RC2}"      # nome folclórico; substitua quando necessário
 DISTRO_URL="${DISTRO_URL:-}"              # opcional: página do projeto (vai para o os-release)
 DEBIAN_RELEASE="${DEBIAN_RELEASE:-trixie}"
 ARCH="${ARCH:-amd64}"
