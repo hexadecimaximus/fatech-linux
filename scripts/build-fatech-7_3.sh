@@ -593,33 +593,27 @@ if [[ -f /etc/calamares/settings.conf ]] && ! grep -q removeuser /etc/calamares/
     echo "                o usuário ${LIVE_USER} (senha pública) ficará no sistema instalado." >&2
 fi
 
-# Configuração do módulo users do Calamares.
-# Preservamos o arquivo fornecido pelo pacote e alteramos apenas o necessário.
+# users.conf do Calamares: senhas sem exigência de complexidade (uso em VM) e
+# fish como shell padrão dos usuários criados no instalador.
+# As regras de senha existentes no arquivo do pacote são removidas e substituídas
+# pelas nossas (o pacote do Debian já traz essas chaves, então só "acrescentar"
+# quando elas não existem nunca chega a valer).
 users_conf=/etc/calamares/modules/users.conf
 if [[ -f "${users_conf}" ]]; then
     divert_file "${users_conf}"
-    cp "${users_conf}.debian" "${users_conf}"
 
-    # O shell fish é opcional; se a chave existir no arquivo da versão instalada,
-    # ajustamos seu valor sem descartar as demais opções do módulo.
-    if grep -Eq '^[#[:space:]]*userShell:' "${users_conf}" \
-       && grep -qx /usr/bin/fish /etc/shells; then
-        sed -i -E 's|^[#[:space:]]*userShell:.*|userShell: /usr/bin/fish|' "${users_conf}"
-    else
-        echo "AVISO [chroot]: users.conf sem userShell ou fish indisponível; usuários criados no instalador ficam com o shell padrão." >&2
-    fi
-
-    # Estas opções permitem senhas fracas no ambiente acadêmico/laboratorial.
-    # Só acrescentamos o bloco quando as chaves ainda não existem, evitando
-    # duplicar chaves YAML que já possam ter sido personalizadas pelo pacote.
-    if ! grep -Eq '^[[:space:]]*allowWeakPasswords:' "${users_conf}" \
-       && ! grep -Eq '^[[:space:]]*passwordRequirements:' "${users_conf}"; then
-        cat >> "${users_conf}" <<'EOF_WEAK_PASSWORDS'
+    awk '
+      /^passwordRequirements:/ { skip=1; next }
+      skip && /^[[:space:]]+/ { next }
+      { skip=0 }
+      /^allowWeakPasswords(Default)?:/ { next }
+      { print }
+    ' "${users_conf}.debian" > "${users_conf}"
+    cat >> "${users_conf}" <<'EOF_WEAK_PASSWORDS'
 
 # FaTech: permite senhas simples em ambientes de laboratório.
 allowWeakPasswords: true
 allowWeakPasswordsDefault: true
-
 passwordRequirements:
     minLength: -1
     maxLength: -1
@@ -628,12 +622,16 @@ passwordRequirements:
         - minlen=0
         - minclass=0
 EOF_WEAK_PASSWORDS
-        echo ">>> [chroot] users.conf: política de senhas fracas habilitada."
+    echo ">>> [chroot] users.conf: política de senhas fracas habilitada."
+
+    if grep -qx /usr/bin/fish /etc/shells; then
+        sed -i -E '/^[#[:space:]]*userShell:/d' "${users_conf}"
+        echo 'userShell: /usr/bin/fish' >> "${users_conf}"
     else
-        echo "AVISO [chroot]: users.conf já contém parte das chaves de política de senha; bloco não duplicado. Revise-o manualmente." >&2
+        echo "AVISO [chroot]: fish não está em /etc/shells; usuários do instalador ficam com o bash." >&2
     fi
 else
-    echo "AVISO [chroot]: ${users_conf} não encontrado; configurações personalizadas de usuários ignoradas." >&2
+    echo "AVISO [chroot]: ${users_conf} não encontrado; o Calamares usará as regras de senha padrão." >&2
 fi
 
 echo "${DISTRO_ID}" > /etc/hostname
@@ -645,7 +643,7 @@ rm -f /usr/sbin/policy-rc.d
 : > /etc/machine-id                  # cada instalação/boot gera o seu próprio
 rm -f /var/lib/dbus/machine-id
 rm -f /etc/resolv.conf               # veio do host; o NetworkManager recria
-rm -rf /var/lib/apt/lists/* /var/tmp/* /root/.bash_history /tmp/debfiles /tmp/fatech-calamares-branding
+rm -rf /var/tmp/* /root/.bash_history /tmp/debfiles /tmp/fatech-calamares-branding
 CHROOT_EOF
 chmod +x "${CHROOT_DIR}/tmp/configure_chroot.sh"
 
