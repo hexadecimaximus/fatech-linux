@@ -477,7 +477,42 @@ WantedBy=multi-user.target
 EOF_SVC
 systemctl enable fatech-remove-live-user.service
 
+# Define o fish como shell dos usuários comuns criados no instalador (primeiro boot
+# do sistema instalado). Não depende do userShell do Calamares.
+cat > /usr/local/sbin/fatech-set-fish-shell <<'EOF_SHELLSCRIPT'
+#!/bin/sh
+[ -x /usr/bin/fish ] || exit 0
+awk -F: '$3>=1000 && $3<60000 && $7=="/bin/bash" {print $1}' /etc/passwd | while read -r u; do
+    usermod -s /usr/bin/fish "$u"
+done
+EOF_SHELLSCRIPT
+chmod 0755 /usr/local/sbin/fatech-set-fish-shell
 
+cat > /etc/systemd/system/fatech-default-shell.service <<'EOF_SVC_SHELL'
+[Unit]
+Description=Define o fish como shell padrao dos usuarios criados no instalador
+ConditionKernelCommandLine=!boot=live
+ConditionPathExists=!/var/lib/fatech/default-shell-done
+Before=display-manager.service
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/fatech-set-fish-shell
+ExecStartPost=/bin/mkdir -p /var/lib/fatech
+ExecStartPost=/bin/touch /var/lib/fatech/default-shell-done
+
+[Install]
+WantedBy=multi-user.target
+EOF_SVC_SHELL
+systemctl enable fatech-default-shell.service
+
+# Shell padrão do fish para contas criadas depois com o adduser (opcional)
+if [[ -f /etc/adduser.conf ]] && grep -qx /usr/bin/fish /etc/shells; then
+    divert_file /etc/adduser.conf
+    cp /etc/adduser.conf.debian /etc/adduser.conf
+    sed -i -E 's|^#?DSHELL=.*|DSHELL=/usr/bin/fish|' /etc/adduser.conf
+fi
 echo ">>> [chroot] Branding (dpkg-divert)..."
 
 # /etc/os-release costuma ser um link para /usr/lib/os-release; desviamos o
@@ -696,7 +731,7 @@ mksquashfs "${CHROOT_DIR}" "${ISO_DIR}/live/filesystem.squashfs" "${squash_opts[
 # 5. GRUB E ISO HÍBRIDA
 # ==============================================================================
 say "7/8 Configurando o GRUB da ISO..."
-LIVE_PARAMS="boot=live components locales=${LIVE_LOCALE} keyboard-layouts=${LIVE_KEYBOARD} timezone=${LIVE_TIMEZONE} username=${LIVE_USER} hostname=${DISTRO_ID}"
+LIVE_PARAMS="boot=live components locales=${LIVE_LOCALE} keyboard-layouts=${LIVE_KEYBOARD} timezone=${LIVE_TIMEZONE} username=${LIVE_USER} hostname=${DISTRO_ID} noautologin"
 cat > "${ISO_DIR}/boot/grub/grub.cfg" <<EOF
 set default="0"
 set timeout=5
