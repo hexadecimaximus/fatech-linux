@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# build-fatech-7_5.sh — gera uma ISO live (BIOS + UEFI) baseada em Debian,
+# build-fatech-7_6.sh — gera uma ISO live (BIOS + UEFI) baseada em Debian,
 # usando debootstrap + SquashFS + GRUB.
 #
 # SPDX-License-Identifier: MIT
@@ -30,8 +30,8 @@
 # Requisitos: host Debian (ou derivado), executado como root.
 #
 # Uso:
-#   sudo ./build-fatech-7_3.sh
-#   sudo DEBIAN_RELEASE=trixie DISTRO_VERSION=1.0.0-rc-2 RELEASE_NAME=rc2 ./build-fatech-7_5.sh
+#   sudo ./build-fatech-7_6.sh
+#   sudo DEBIAN_RELEASE=trixie DISTRO_VERSION=1.0.0-rc-2 RELEASE_NAME=rc2 ./build-fatech-7_6.sh
 #
 set -Eeuo pipefail
 trap 'echo "ERRO: falha na linha ${LINENO} (comando: ${BASH_COMMAND})" >&2' ERR
@@ -529,6 +529,24 @@ else
     echo "AVISO [chroot]: atalho do instalador não encontrado em /usr/share/applications." >&2
 fi
 
+# Remove a cópia duplicada do atalho que o Calamares cria na Área de Trabalho da live.
+cat > /usr/local/bin/fatech-clean-desktop <<'EOF_CLEAN'
+#!/bin/sh
+for i in 1 2 3 4 5; do
+    rm -f "$HOME/Desktop/calamares-install-debian.desktop"
+    sleep 2
+done
+EOF_CLEAN
+chmod 0755 /usr/local/bin/fatech-clean-desktop
+
+cat > /etc/xdg/autostart/fatech-clean-desktop.desktop <<'EOF_AUTO'
+[Desktop Entry]
+Type=Application
+Name=FaTech: limpa atalho duplicado
+Exec=/usr/local/bin/fatech-clean-desktop
+NoDisplay=true
+EOF_AUTO
+
 echo ">>> [chroot] Branding (dpkg-divert)..."
 
 # /etc/os-release costuma ser um link para /usr/lib/os-release; desviamos o
@@ -752,6 +770,10 @@ cat > "${ISO_DIR}/boot/grub/grub.cfg" <<EOF
 set default="0"
 set timeout=5
 ${ISO_GFX}
+set color_normal=white/black
+set color_highlight=black/white
+set menu_color_normal=white/black
+set menu_color_highlight=black/white
 menuentry "Iniciar ${DISTRO_NAME} (Modo Live)" {
     linux /live/vmlinuz ${LIVE_PARAMS} quiet
     initrd /live/initrd
