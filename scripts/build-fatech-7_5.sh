@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# build-fatech-7_3.sh — gera uma ISO live (BIOS + UEFI) baseada em Debian,
+# build-fatech-7_5.sh — gera uma ISO live (BIOS + UEFI) baseada em Debian,
 # usando debootstrap + SquashFS + GRUB.
 #
 # SPDX-License-Identifier: MIT
@@ -30,8 +30,8 @@
 # Requisitos: host Debian (ou derivado), executado como root.
 #
 # Uso:
-#   sudo ./build-fatech-4.sh
-#   sudo DEBIAN_RELEASE=trixie DISTRO_VERSION=1.0.0-rc-2 RELEASE_NAME=curupira ./build-fatech-4.sh
+#   sudo ./build-fatech-7_3.sh
+#   sudo DEBIAN_RELEASE=trixie DISTRO_VERSION=1.0.0-rc-2 RELEASE_NAME=rc2 ./build-fatech-7_5.sh
 #
 set -Eeuo pipefail
 trap 'echo "ERRO: falha na linha ${LINENO} (comando: ${BASH_COMMAND})" >&2' ERR
@@ -43,7 +43,7 @@ DISTRO_NAME="${DISTRO_NAME:-FaTech}"      # nome de exibição (sem aspas, $, \ 
 DISTRO_ID="${DISTRO_ID:-fatech}"           # minúsculas/números/hífen: hostname e nome da ISO
 DISTRO_VERSION="${DISTRO_VERSION:-1.0.0}"
 DEBIAN_VERSION="${DEBIAN_VERSION:-13}"       # número da versão-base (Trixie = 13)
-RELEASE_NAME="${RELEASE_NAME:-RC2}"      # nome folclórico; substitua quando necessário
+RELEASE_NAME="${RELEASE_NAME:-rc2}"      # nome folclórico; substitua quando necessário
 DISTRO_URL="${DISTRO_URL:-}"              # opcional: página do projeto (vai para o os-release)
 DEBIAN_RELEASE="${DEBIAN_RELEASE:-trixie}"
 ARCH="${ARCH:-amd64}"
@@ -477,6 +477,57 @@ WantedBy=multi-user.target
 EOF_SVC
 systemctl enable fatech-remove-live-user.service
 
+# Define o fish como shell dos usuários comuns criados no instalador (primeiro boot
+# do sistema instalado). Não depende do userShell do Calamares.
+cat > /usr/local/sbin/fatech-set-fish-shell <<'EOF_SHELLSCRIPT'
+#!/bin/sh
+[ -x /usr/bin/fish ] || exit 0
+awk -F: '$3>=1000 && $3<60000 && $7=="/bin/bash" {print $1}' /etc/passwd | while read -r u; do
+    usermod -s /usr/bin/fish "$u"
+done
+EOF_SHELLSCRIPT
+chmod 0755 /usr/local/sbin/fatech-set-fish-shell
+
+cat > /etc/systemd/system/fatech-default-shell.service <<'EOF_SVC_SHELL'
+[Unit]
+Description=Define o fish como shell padrao dos usuarios criados no instalador
+ConditionKernelCommandLine=!boot=live
+ConditionPathExists=!/var/lib/fatech/default-shell-done
+Before=display-manager.service
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/fatech-set-fish-shell
+ExecStartPost=/bin/mkdir -p /var/lib/fatech
+ExecStartPost=/bin/touch /var/lib/fatech/default-shell-done
+
+[Install]
+WantedBy=multi-user.target
+EOF_SVC_SHELL
+systemctl enable fatech-default-shell.service
+
+# Shell padrão do fish para contas criadas depois com o adduser (opcional)
+if [[ -f /etc/adduser.conf ]] && grep -qx /usr/bin/fish /etc/shells; then
+    divert_file /etc/adduser.conf
+    cp /etc/adduser.conf.debian /etc/adduser.conf
+    sed -i -E 's|^#?DSHELL=.*|DSHELL=/usr/bin/fish|' /etc/adduser.conf
+fi
+
+# Atalho do instalador na Área de Trabalho do usuário da live
+installer_desktop=/usr/share/applications/calamares-install-debian.desktop
+if [[ ! -f "${installer_desktop}" ]]; then
+    installer_desktop="$(grep -l -E '^Exec=.*calamares' /usr/share/applications/*.desktop 2>/dev/null | head -n1 || true)"
+fi
+if [[ -n "${installer_desktop}" && -f "${installer_desktop}" ]]; then
+    install -d -o "${LIVE_USER}" -g "${LIVE_USER}" -m 0755 "/home/${LIVE_USER}/Desktop"
+    install -o "${LIVE_USER}" -g "${LIVE_USER}" -m 0755 "${installer_desktop}" \
+        "/home/${LIVE_USER}/Desktop/instalar-${DISTRO_ID}.desktop"
+    sed -i -E "/^(Name|Comment)(\[[^]]+\])?=/ s/Debian/${DISTRO_NAME}/g" \
+        "/home/${LIVE_USER}/Desktop/instalar-${DISTRO_ID}.desktop"
+else
+    echo "AVISO [chroot]: atalho do instalador não encontrado em /usr/share/applications." >&2
+fi
 
 echo ">>> [chroot] Branding (dpkg-divert)..."
 
@@ -696,7 +747,7 @@ mksquashfs "${CHROOT_DIR}" "${ISO_DIR}/live/filesystem.squashfs" "${squash_opts[
 # 5. GRUB E ISO HÍBRIDA
 # ==============================================================================
 say "7/8 Configurando o GRUB da ISO..."
-LIVE_PARAMS="boot=live components locales=${LIVE_LOCALE} keyboard-layouts=${LIVE_KEYBOARD} timezone=${LIVE_TIMEZONE} username=${LIVE_USER} hostname=${DISTRO_ID}"
+LIVE_PARAMS="boot=live components locales=${LIVE_LOCALE} keyboard-layouts=${LIVE_KEYBOARD} timezone=${LIVE_TIMEZONE} username=${LIVE_USER} hostname=${DISTRO_ID} noautologin"
 cat > "${ISO_DIR}/boot/grub/grub.cfg" <<EOF
 set default="0"
 set timeout=5
