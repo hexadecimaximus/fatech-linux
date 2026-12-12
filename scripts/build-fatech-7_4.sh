@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# build-fatech-7_3.sh — gera uma ISO live (BIOS + UEFI) baseada em Debian,
+# build-fatech-7_5.sh — gera uma ISO live (BIOS + UEFI) baseada em Debian,
 # usando debootstrap + SquashFS + GRUB.
 #
 # SPDX-License-Identifier: MIT
@@ -31,7 +31,7 @@
 #
 # Uso:
 #   sudo ./build-fatech-7_3.sh
-#   sudo DEBIAN_RELEASE=trixie DISTRO_VERSION=1.0.0-rc-2 RELEASE_NAME=rc2 ./build-fatech-7_3.sh
+#   sudo DEBIAN_RELEASE=trixie DISTRO_VERSION=1.0.0-rc-2 RELEASE_NAME=rc2 ./build-fatech-7_5.sh
 #
 set -Eeuo pipefail
 trap 'echo "ERRO: falha na linha ${LINENO} (comando: ${BASH_COMMAND})" >&2' ERR
@@ -513,6 +513,22 @@ if [[ -f /etc/adduser.conf ]] && grep -qx /usr/bin/fish /etc/shells; then
     cp /etc/adduser.conf.debian /etc/adduser.conf
     sed -i -E 's|^#?DSHELL=.*|DSHELL=/usr/bin/fish|' /etc/adduser.conf
 fi
+
+# Atalho do instalador na Área de Trabalho do usuário da live
+installer_desktop=/usr/share/applications/calamares-install-debian.desktop
+if [[ ! -f "${installer_desktop}" ]]; then
+    installer_desktop="$(grep -l -E '^Exec=.*calamares' /usr/share/applications/*.desktop 2>/dev/null | head -n1 || true)"
+fi
+if [[ -n "${installer_desktop}" && -f "${installer_desktop}" ]]; then
+    install -d -o "${LIVE_USER}" -g "${LIVE_USER}" -m 0755 "/home/${LIVE_USER}/Desktop"
+    install -o "${LIVE_USER}" -g "${LIVE_USER}" -m 0755 "${installer_desktop}" \
+        "/home/${LIVE_USER}/Desktop/instalar-${DISTRO_ID}.desktop"
+    sed -i -E "/^(Name|Comment)(\[[^]]+\])?=/ s/Debian/${DISTRO_NAME}/g" \
+        "/home/${LIVE_USER}/Desktop/instalar-${DISTRO_ID}.desktop"
+else
+    echo "AVISO [chroot]: atalho do instalador não encontrado em /usr/share/applications." >&2
+fi
+
 echo ">>> [chroot] Branding (dpkg-divert)..."
 
 # /etc/os-release costuma ser um link para /usr/lib/os-release; desviamos o
