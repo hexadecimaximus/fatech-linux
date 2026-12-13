@@ -63,7 +63,7 @@ LIVE_PASSWORD="${LIVE_PASSWORD:-fatech}"   # senha PÚBLICA: serve só para a se
 # Pacotes (listas separadas por espaço)
 LIVE_PACKAGES="live-boot live-config"
 # Base: instalador e módulos do GRUB (BIOS e UEFI).
-BASE_PACKAGES="calamares calamares-settings-debian grub-common grub-pc-bin grub-efi-amd64-bin efibootmgr squashfs-tools rsync"
+BASE_PACKAGES="calamares grub-common grub-pc-bin grub-efi-amd64-bin efibootmgr squashfs-tools rsync"
 DESKTOP_PACKAGES="xorg xfce4 xfce4-goodies lightdm lightdm-gtk-greeter network-manager network-manager-gnome"
 # FaTech: ferramentas e configurações adicionais. Com --no-install-recommends,
 # itens como ca-certificates e locales precisam ser pedidos explicitamente.
