@@ -1,3 +1,14 @@
+
+
+
+### Alterado
+- Cor branca sobre fundo preto no GRUB. (apenas em live, após instalado, não)
+
+### Corrigido
+- Arquivo de instalação duplicado na Área de Trabalho retirado.
+
+
+
 # Changelog
 
 ## [1.0.0-rc-2] - 2026-12-12 - Rodrigo de Freitas <rodcesar.freitas@gmail.com>
