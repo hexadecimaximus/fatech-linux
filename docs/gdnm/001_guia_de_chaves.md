@@ -45,10 +45,6 @@ git config --global user.signingkey FINGERPRINT
 git config --global commit.gpgsign true
 ```
 
-> [!TIP]  
-> Para fins de organização, considere usar emails cujo domínio seja  
-> `@fatec.sp.gov.br` ou `@aluno.cps.sp.gov.br`  
-
 Os detalhes, os cuidados e o porquê de cada passo estão nas seções a seguir.  
 
 ---
