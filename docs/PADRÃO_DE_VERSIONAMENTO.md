@@ -10,7 +10,7 @@ o seguinte padrão:
 
 `<fatech>-<versão>_<deb13>_<release>.iso`  
 
-Considerando que a distro base atual é Debian 13, o exemplo acima seria:  
+Considerando que a distro base atual é Debian 13, o exemplo poderia ser:  
 
 `fatech-1.0.0_deb13_curupira.iso`*  
 
@@ -24,6 +24,6 @@ Exemplo:
 
 `fatech-1.2.3_deb13_curupira.iso`  
 
-Se a distribuição base se tornar Debian 14, deverá ser alterado para:  
+Se a distribuição base se tornar Debian 14, um exemplo hipotético seria:  
 
-`fatech-1.0.0_deb14_outroPersonagemFolclórico.iso`  
+`fatech-1.0.0_deb14_saci.iso`  
