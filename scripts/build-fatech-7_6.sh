@@ -43,7 +43,7 @@ DISTRO_NAME="${DISTRO_NAME:-FaTech}"      # nome de exibição (sem aspas, $, \ 
 DISTRO_ID="${DISTRO_ID:-fatech}"           # minúsculas/números/hífen: hostname e nome da ISO
 DISTRO_VERSION="${DISTRO_VERSION:-1.0.0}"
 DEBIAN_VERSION="${DEBIAN_VERSION:-13}"       # número da versão-base (Trixie = 13)
-RELEASE_NAME="${RELEASE_NAME:-rc2}"      # nome folclórico; substitua quando necessário
+RELEASE_NAME="${RELEASE_NAME:-rc2}"      # nome de personagem folclórico; substitua quando necessário
 DISTRO_URL="${DISTRO_URL:-}"              # opcional: página do projeto (vai para o os-release)
 DEBIAN_RELEASE="${DEBIAN_RELEASE:-trixie}"
 ARCH="${ARCH:-amd64}"
@@ -131,7 +131,7 @@ trap 'exit 143' TERM
 # ==============================================================================
 # VERIFICAÇÕES INICIAIS
 # ==============================================================================
-[[ $EUID -eq 0 ]] || die "execute como root (sudo ./build-fatech-4.sh)."
+[[ $EUID -eq 0 ]] || die "execute como root (sudo ./build-fatech-7_6.sh)."
 [[ -r /etc/debian_version ]] || die "o host precisa ser Debian ou derivado (o script usa apt-get e debootstrap)."
 [[ "${ARCH}" == "amd64" ]] || die "este script só monta GRUB para amd64 (ARCH='${ARCH}')."
 [[ "${DISTRO_ID}" =~ ^[a-z0-9][a-z0-9-]*$ ]] || die "DISTRO_ID inválido: use minúsculas, números e hífen."
