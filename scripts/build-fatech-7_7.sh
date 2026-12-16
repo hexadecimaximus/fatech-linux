@@ -25,6 +25,7 @@
 #   assets/lightdm/            fundo LightDM (.png/.jpg/.jpeg; primeiro arquivo)
 #   assets/calamares/branding/ conteúdo de branding do Calamares
 #   assets/branding/           recursos gerais em /usr/share/pixmaps/fatech/
+#   assets/skel/               arquivos copiados para /etc/skel (documentação, dotfiles)
 #   debfiles/                  pacotes .deb locais
 #
 # Requisitos: host Debian (ou derivado), executado como root.
@@ -78,6 +79,7 @@ LIGHTDM_ASSETS_DIR="${ASSETS_DIR}/lightdm"
 CALAMARES_ASSETS_DIR="${ASSETS_DIR}/calamares"
 CALAMARES_BRANDING_DIR="${CALAMARES_ASSETS_DIR}/branding"
 BRANDING_ASSETS_DIR="${ASSETS_DIR}/branding"
+SKEL_ASSETS_DIR="${ASSETS_DIR}/skel"
 DEBFILES_DIR="${DEBFILES_DIR:-${BASE_DIR}/debfiles}" # pacotes .deb locais opcionais
 WORK_DIR="${BASE_DIR}/work"
 CHROOT_DIR="${WORK_DIR}/chroot"
@@ -158,7 +160,7 @@ fi
 say "Verificando diretórios opcionais do mantenedor..."
 for asset_dir in "${WALLPAPERS_DIR}" "${GRUB_ASSETS_DIR}" \
                  "${LIGHTDM_ASSETS_DIR}" "${CALAMARES_BRANDING_DIR}" \
-                 "${BRANDING_ASSETS_DIR}"; do
+                 "${BRANDING_ASSETS_DIR}" "${SKEL_ASSETS_DIR}"; do
     if [[ -d "${asset_dir}" ]]; then
         echo "    encontrado: ${asset_dir}"
     else
@@ -366,11 +368,27 @@ install_calamares_branding() {
     patch_calamares_branding_desc "${CHROOT_DIR}/tmp/fatech-calamares-branding/branding.desc"
 }
 
+# /etc/skel: tudo que estiver em assets/skel/ é copiado, com a mesma estrutura,
+# para o /etc/skel do chroot. Isso acontece ANTES de o usuário live ser criado
+# (useradd -m copia o skel) e o Calamares também usa o skel nos usuários que cria.
+install_skel_files() {
+    [[ -d "${SKEL_ASSETS_DIR}" ]] || { echo "    skel: assets/skel/ ausente; ignorado"; return 0; }
+    local files=()
+    shopt -s dotglob nullglob
+    files=("${SKEL_ASSETS_DIR}"/*)
+    shopt -u dotglob nullglob
+    (( ${#files[@]} )) || { echo "    skel: diretório vazio; ignorado"; return 0; }
+    install -d -m 0755 "${CHROOT_DIR}/etc/skel"
+    cp -a --no-preserve=ownership "${files[@]}" "${CHROOT_DIR}/etc/skel/"
+    echo "    skel: ${#files[@]} item(ns) copiados para /etc/skel"
+}
+
 install_wallpapers
 install_lightdm_background
 install_grub_backgrounds
 install_general_branding
 install_calamares_branding
+install_skel_files
 
 # ==============================================================================
 # 3. CONFIGURAÇÃO DENTRO DO CHROOT
