@@ -1,5 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=FaTech docs
-Exec=sh -c "$HOME/.local/bin/fatech-docs-desktop"
-NoDisplay=true
