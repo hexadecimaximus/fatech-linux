@@ -26,4 +26,4 @@ Exemplo:
 
 Se a distribuição base se tornar Debian 14, um exemplo hipotético seria:  
 
-`fatech-1.0.0_deb14_saci.iso`  
+`fatech-2.0.0_deb14_saci.iso`  

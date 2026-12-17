@@ -25,6 +25,7 @@
 #   assets/lightdm/            fundo LightDM (.png/.jpg/.jpeg; primeiro arquivo)
 #   assets/calamares/branding/ conteúdo de branding do Calamares
 #   assets/branding/           recursos gerais em /usr/share/pixmaps/fatech/
+#   assets/skel/               arquivos copiados para /etc/skel (documentação, dotfiles)
 #   debfiles/                  pacotes .deb locais
 #
 # Requisitos: host Debian (ou derivado), executado como root.
@@ -78,6 +79,7 @@ LIGHTDM_ASSETS_DIR="${ASSETS_DIR}/lightdm"
 CALAMARES_ASSETS_DIR="${ASSETS_DIR}/calamares"
 CALAMARES_BRANDING_DIR="${CALAMARES_ASSETS_DIR}/branding"
 BRANDING_ASSETS_DIR="${ASSETS_DIR}/branding"
+SKEL_ASSETS_DIR="${ASSETS_DIR}/skel"
 DEBFILES_DIR="${DEBFILES_DIR:-${BASE_DIR}/debfiles}" # pacotes .deb locais opcionais
 WORK_DIR="${BASE_DIR}/work"
 CHROOT_DIR="${WORK_DIR}/chroot"
@@ -138,6 +140,9 @@ trap 'exit 143' TERM
 [[ "${DEBIAN_VERSION}" =~ ^[0-9]+$ ]] || die "DEBIAN_VERSION inválida: use apenas números."
 [[ "${RELEASE_NAME}" =~ ^[a-z0-9][a-z0-9-]*$ ]] || die "RELEASE_NAME inválido: use minúsculas, números e hífen."
 [[ "${DISTRO_NAME}" != *[\"\$\`\\]* ]] || die 'DISTRO_NAME não pode conter aspas, $, crase ou barra invertida.'
+[[ "${DISTRO_VERSION}" =~ ^[A-Za-z0-9][A-Za-z0-9._+~-]*$ ]] || die "DISTRO_VERSION inválida: use letras, números e . _ + ~ -"
+[[ -z "${DISTRO_URL}" || "${DISTRO_URL}" == http*://* ]] || die "DISTRO_URL deve começar com http:// ou https://"
+[[ "${DISTRO_URL}" != *[[:space:]\"\$\`\\]* ]] || die 'DISTRO_URL não pode conter espaços, aspas, $, crase ou barra invertida.'
 [[ "${LIVE_USER}" =~ ^[a-z_][a-z0-9_-]*$ ]] || die "LIVE_USER inválido: use minúsculas, números, _ e -."
 [[ -n "${LIVE_PASSWORD}" ]] || die "LIVE_PASSWORD não pode ser vazio."
 
@@ -155,7 +160,7 @@ fi
 say "Verificando diretórios opcionais do mantenedor..."
 for asset_dir in "${WALLPAPERS_DIR}" "${GRUB_ASSETS_DIR}" \
                  "${LIGHTDM_ASSETS_DIR}" "${CALAMARES_BRANDING_DIR}" \
-                 "${BRANDING_ASSETS_DIR}"; do
+                 "${BRANDING_ASSETS_DIR}" "${SKEL_ASSETS_DIR}"; do
     if [[ -d "${asset_dir}" ]]; then
         echo "    encontrado: ${asset_dir}"
     else
@@ -304,6 +309,50 @@ install_general_branding() {
     echo "    branding geral: ${#files[@]} item(ns) em /usr/share/pixmaps/fatech/"
 }
 
+# Atualiza um campo "chave: valor" do branding.desc, preservando a indentação e
+# o alinhamento da linha original. O valor vai entre aspas duplas (YAML) e é
+# passado por ENVIRON, então &, / ou | no valor não causam problema.
+set_branding_field() {
+    local file="$1" key="$2" value="$3" tmp
+    if ! grep -Eq "^[[:space:]]*${key}:" "${file}"; then
+        warn "branding.desc: campo '${key}' não encontrado; mantido como está"
+        return 0
+    fi
+    tmp="$(mktemp)"
+    BRANDING_VALUE="\"${value}\"" awk -v key="${key}" '
+        !done && match($0, "^[[:space:]]*" key ":[[:space:]]*") {
+            print substr($0, 1, RLENGTH) ENVIRON["BRANDING_VALUE"]
+            done = 1
+            next
+        }
+        { print }
+    ' "${file}" > "${tmp}"
+    cat "${tmp}" > "${file}"     # preserva dono e permissões do arquivo
+    rm -f "${tmp}"
+}
+
+# Sincroniza o branding.desc (cópia temporária; o original em assets/ não muda)
+# com as variáveis do início do script. Só mexe nos campos de texto: imagens,
+# slideshow e demais campos continuam como o mantenedor definiu.
+patch_calamares_branding_desc() {
+    local desc="$1"
+    local url="${DISTRO_URL:-https://www.debian.org/}"   # Debian-like: sem URL, usa a do Debian
+    if [[ ! -f "${desc}" ]]; then
+        warn "assets/calamares/branding/branding.desc ausente; nome e versão do instalador não foram atualizados"
+        return 0
+    fi
+    set_branding_field "${desc}" componentName        "${DISTRO_ID}"
+    set_branding_field "${desc}" productName          "${DISTRO_NAME}"
+    set_branding_field "${desc}" shortProductName     "${DISTRO_NAME}"
+    set_branding_field "${desc}" version              "${DISTRO_VERSION}"
+    set_branding_field "${desc}" shortVersion         "${DISTRO_VERSION}"
+    set_branding_field "${desc}" versionedName        "${DISTRO_NAME} ${DISTRO_VERSION} (${RELEASE_NAME^})"
+    set_branding_field "${desc}" shortVersionedName   "${DISTRO_NAME} ${DISTRO_VERSION}"
+    set_branding_field "${desc}" bootloaderEntryName  "${DISTRO_NAME}"
+    set_branding_field "${desc}" productUrl           "${url}"
+    echo "    Calamares: branding.desc sincronizado (${DISTRO_NAME} ${DISTRO_VERSION}, ${RELEASE_NAME^})"
+}
+
 # Branding do Calamares: apenas prepara os arquivos em uma área temporária.
 # A instalação/configuração é feita dentro do chroot depois de instalar o pacote.
 install_calamares_branding() {
@@ -316,6 +365,22 @@ install_calamares_branding() {
     install -d -m 0755 "${CHROOT_DIR}/tmp/fatech-calamares-branding"
     cp -a "${files[@]}" "${CHROOT_DIR}/tmp/fatech-calamares-branding/"
     echo "    Calamares: ${#files[@]} item(ns) preparados para instalação no chroot"
+    patch_calamares_branding_desc "${CHROOT_DIR}/tmp/fatech-calamares-branding/branding.desc"
+}
+
+# /etc/skel: tudo que estiver em assets/skel/ é copiado, com a mesma estrutura,
+# para o /etc/skel do chroot. Isso acontece ANTES de o usuário live ser criado
+# (useradd -m copia o skel) e o Calamares também usa o skel nos usuários que cria.
+install_skel_files() {
+    [[ -d "${SKEL_ASSETS_DIR}" ]] || { echo "    skel: assets/skel/ ausente; ignorado"; return 0; }
+    local files=()
+    shopt -s dotglob nullglob
+    files=("${SKEL_ASSETS_DIR}"/*)
+    shopt -u dotglob nullglob
+    (( ${#files[@]} )) || { echo "    skel: diretório vazio; ignorado"; return 0; }
+    install -d -m 0755 "${CHROOT_DIR}/etc/skel"
+    cp -a --no-preserve=ownership "${files[@]}" "${CHROOT_DIR}/etc/skel/"
+    echo "    skel: ${#files[@]} item(ns) copiados para /etc/skel"
 }
 
 install_wallpapers
@@ -323,6 +388,7 @@ install_lightdm_background
 install_grub_backgrounds
 install_general_branding
 install_calamares_branding
+install_skel_files
 
 # ==============================================================================
 # 3. CONFIGURAÇÃO DENTRO DO CHROOT
@@ -390,12 +456,12 @@ apt-get install -y --no-install-recommends ${BASE_PACKAGES}
 # Branding próprio do Calamares: os pacotes já foram instalados, portanto
 # settings.conf e a estrutura de /etc/calamares já podem existir.
 if [[ -d /tmp/fatech-calamares-branding ]]; then
-    install -d -m 0755 /etc/calamares/branding/fatech
-    cp -a /tmp/fatech-calamares-branding/. /etc/calamares/branding/fatech/
+    install -d -m 0755 "/etc/calamares/branding/${DISTRO_ID}"
+    cp -a /tmp/fatech-calamares-branding/. "/etc/calamares/branding/${DISTRO_ID}/"
     if [[ -f /etc/calamares/settings.conf ]] \
        && grep -Eq '^[[:space:]]*branding:' /etc/calamares/settings.conf; then
-        sed -i -E 's|^[[:space:]]*branding:.*|branding: fatech|' /etc/calamares/settings.conf
-        echo ">>> [chroot] Branding do Calamares instalado e selecionado (fatech)."
+        sed -i -E "s|^[[:space:]]*branding:.*|branding: ${DISTRO_ID}|" /etc/calamares/settings.conf
+        echo ">>> [chroot] Branding do Calamares instalado e selecionado (${DISTRO_ID})."
     else
         echo "AVISO [chroot]: branding copiado, mas settings.conf não possui chave 'branding:'; seleção manual necessária." >&2
     fi
