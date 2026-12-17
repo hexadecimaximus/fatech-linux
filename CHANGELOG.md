@@ -9,6 +9,8 @@ do pacote fatech-calamares-settings.
 - Configuração do Fish como shell padrão dos usuários criados pelo instalador.
 - Tradução e personalização do lançador de instalação para o português brasileiro.
 - Novos wallpapers da mascote Owl.
+- Disponibilização da documentação do FaTech Linux na Área de Trabalho dos 
+usuários.
 
 ### Alterado
 - Atualização das configurações de branding do Calamares.
@@ -21,13 +23,6 @@ fatech-calamares-settings.
 
 ### Corrigido
 - Arquivo de instalação duplicado na Área de Trabalho retirado.
-
-### Aprimorado
-- Personalização da interface do Calamares para a identidade visual do FaTech 
-Linux.
-- Ajustes nas configurações do instalador, incluindo criação de usuários, 
-política de senhas e shell padrão.
-
 
 ## [1.0.0-rc-2] - 2026-12-12 - Rodrigo de Freitas <rodcesar.freitas@gmail.com>
 
