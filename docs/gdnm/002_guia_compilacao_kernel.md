@@ -46,7 +46,14 @@ sudo apt install \
     flex \
     libelf-dev \
     libncurses-dev \
-    libssl-dev 
+    libssl-dev \
+    bc \
+    cpio \
+    debhelper \
+    dwarves \
+    fakeroot \
+    kmod \
+    rsync
 ```
 
 Esses pacotes fornecem o compilador, ferramentas  de construção, bibliotecas e   
@@ -54,6 +61,18 @@ utilitários utilizados durante a configuração e compilação do kernel.
 
 O pacote `libncurses-dev` é necessário para utilizar a interface de configuração   
 `make menuconfig`.  
+
+Para gerar os pacotes `.deb` (seção 7), também são necessárias as ferramentas   
+de empacotamento do Debian:  
+
+- `debhelper`: fornece o nível de compatibilidade (`debhelper-compat`) exigido   
+pelos arquivos de empacotamento que o kernel gera. O `debhelper-compat` é um   
+pacote virtual, fornecido pelo próprio `debhelper`.  
+- `fakeroot`: permite montar os pacotes sem privilégios de administrador.  
+- `bc`, `cpio`, `kmod` e `rsync`: utilizados durante a compilação e o   
+empacotamento.  
+- `dwarves`: fornece o `pahole`, necessário quando a configuração inclui as   
+informações de depuração BTF.  
 
 ## 3. Obtendo o código-fonte do kernel
 
@@ -230,6 +249,10 @@ A compilação deve ser executada como usuário comum, e não como `root`.
 O  processo  pode  consumir  bastante  memória,  espaço  em  disco  e tempo de   
 processamento. Não interrompa a compilação enquanto ela estiver em andamento.  
 
+Se a compilação for interrompida logo no início, com uma mensagem como   
+`dpkg-checkbuilddeps: error: Unmet build dependencies`, faltam pacotes de   
+compilação. Consulte a seção 7.2.  
+
 ### 7.1. Pacotes gerados
 
 Ao finalizar, os pacotes serão encontrados no diretório imediatamente superior   
@@ -252,6 +275,62 @@ externos.
 aplicações em espaço de usuário.  
 
 Nem todos esses pacotes necessariamente serão gerados em todas as compilações.  
+
+### 7.2. Erro de dependências de compilação
+
+Antes de compilar, o `make bindeb-pkg` gera o diretório `debian/` dentro do   
+código-fonte e o `dpkg-buildpackage` confere se as dependências de compilação   
+estão instaladas. Se alguma faltar, o processo é interrompido com uma mensagem   
+como:  
+
+```text
+dpkg-checkbuilddeps: error: Unmet build dependencies: debhelper-compat (= 12)
+```
+
+Isso costuma acontecer em um sistema recém-instalado, em que o `debhelper` ainda   
+não está presente. Instale-o, junto com as demais ferramentas da seção 2:  
+
+```bash
+sudo apt install debhelper fakeroot build-essential
+```
+
+Se o erro citar outro pacote (por exemplo `bc`, `cpio`, `flex` ou `libssl-dev`),   
+instale-o com `sudo apt install` (ignore o sufixo `:native`, se houver) e   
+execute o `make` novamente.  
+
+#### Se o erro persistir e citar a versão do debhelper-compat
+
+Caso, mesmo com o `debhelper` instalado, o erro continue reclamando da versão   
+(`debhelper-compat (= 12)`), é possível ajustar o nível de compatibilidade no   
+arquivo `debian/control`, gerado dentro do diretório do código-fonte, para o   
+nível oferecido pelo `debhelper` do seu sistema (aqui, 13):  
+
+```bash
+sed -i 's/debhelper-compat (= 12)/debhelper-compat (= 13)/' debian/control
+grep "debhelper-compat" debian/control
+```
+
+O `grep` deve mostrar a linha com `debhelper-compat (= 13)`. Em seguida, execute   
+novamente o comando de compilação da seção 7.  
+
+__Atenção:__ o `debian/control` é gerado pelo próprio `make bindeb-pkg`, e o   
+comando pode recriá-lo a cada execução, desfazendo a alteração. Se o `grep`   
+mostrar que o valor voltou para `(= 12)`, o ajuste foi desfeito. Nesse caso, o   
+caminho é garantir que o `debhelper` esteja instalado, como descrito acima.  
+
+#### Alternativa sem pacotes .deb
+
+Se preferir não usar o empacotamento, é possível instalar o kernel diretamente   
+após a compilação:  
+
+```bash
+make -j"$(nproc)"
+sudo make modules_install install
+```
+
+Os arquivos instalados dessa forma ficam fora do controle do gerenciador de   
+pacotes, o que dificulta a atualização e a remoção. Por isso, o uso de   
+`bindeb-pkg` continua sendo o procedimento recomendado neste guia.  
 
 ## 8. Instalando o kernel personalizado
 
@@ -396,6 +475,10 @@ Este guia se baseia nas fontes abaixo, reescritas e adaptadas ao FaTech:
 
 - Debian Administrator's Handbook, seção _Compiling a Kernel_:  
   <https://www.debian.org/doc/manuals/debian-handbook/sect.kernel-compilation.en.html>
+
+- Código-fonte do kernel Linux, `scripts/package/mkdebian` (dependências de   
+  compilação geradas pelo `make bindeb-pkg`), conforme o patch discutido em:  
+  <https://lore.kernel.org/r/20231226135243.1393780-6-masahiroy@kernel.org>
 
 __Observação:__ os comandos e procedimentos  deste manual foram adaptados para   
 fins didáticos. O sistema de referência é o Debian 12 (Bookworm), e não se deve   
