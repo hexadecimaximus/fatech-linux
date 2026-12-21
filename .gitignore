@@ -1,3 +1,6 @@
 *.deb
 TODO.md
 old/
+*.orig
+*.patch
+*.rej
