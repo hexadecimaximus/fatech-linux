@@ -52,6 +52,19 @@ cujos links se encontram abaixo:
 
 # 1. Introdução
 
+> [!IMPORTANT]                                                                 
+> __Aviso sobre o escopo deste manual__                                        
+>                                                                              
+> Este manual aborda a compilação e o empacotamento de programas relativamente simples, cujas dependências de construção e execução podem ser facilmente 
+> identificadas e satisfeitas por meio dos repositórios Debian.                
+>                                                                              
+> Não são abordados projetos com cadeias complexas de dependências, bibliotecas externas que exijam compilação prévia, dependências circulares ou procedimentos especiais de 
+> construção >e empacotamento.                                                 
+>                                                                              
+> O objetivo é apresentar ao aluno um fluxo introdutório que permita obter o código-fonte de um programa, compilá-lo, gerar um pacote `.deb` e instalá-lo localmente.
+>                                                                              
+> Este manual complementa o conteúdo apresentado nas aulas, mantendo o foco nos procedimentos necessários para realizar essas atividades.
+
 O empacotamento  de  software  para  Debian  envolve  mais  do que compilar um   
 programa e produzir um arquivo `.deb`.  
 
@@ -99,8 +112,6 @@ Ao final do estudo, espera-se compreender como:
 - Instalar e testar os pacotes em containers limpos.  
 
 ## 1.2. Escopo
-
-Este manual acompanha os procedimentos apresentados nas aulas.  
 
 As demonstrações originais utilizam versões e configurações disponíveis em 2019.  
 Nomes  de  imagens,  versões  Debian,  pacotes,  repositórios   e  detalhes de   
@@ -592,13 +603,12 @@ Nas videoaulas, são mencionados pacotes como:
 - `debhelper`
 - `gnupg`
 
-Essas ferramentas atendem a diferentes etapas do processo de empacotamento.  
+Para os procedimentos apresentados neste manual, serão utilizadas inicialmente:
 
-Uma instalação inicial pode ser feita com:  
 
 ```bash
 apt-get update
-apt-get install devscripts debhelper gnupg
+apt-get install devscripts debhelper
 ```
 
 A relação acima é ilustrativa, não uma lista completa para todos os projetos.  
