@@ -6,6 +6,7 @@ __Baseado nas video aulas de Eriberto Mota sobre empacotamento Debian com Docker
 cujos links se encontram abaixo:  
 `[Empacotamento Debian - Empacotamento com Docker (aula 1)](https://www.youtube.com/watch?v=xXpX4MGqrUs)`  
 `[Empacotamento Debian - Empacotamento com Docker (aula 2) ](https://www.youtube.com/watch?v=HQJD7BogT9s)`  
+`[Guia empacotamento versão Pocket](https://eriberto.pro.br/debian/guia_empacotamento_debian_3.6.pdf)`
 
 ---
 
@@ -25,7 +26,7 @@ cujos links se encontram abaixo:
 4. Construção de imagens Debian com debootstrap  
    - 4.1. Preparação do sistema básico  
    - 4.2. Importação do sistema para o Docker  
-   - 4.3. Criação de uma imagem de empacotamento  
+   - 4.3. Preparação do ambiente interno  
 5. Organização dos ambientes de trabalho  
    - 5.1. Imagem-base  
    - 5.2. Imagem de empacotamento  
@@ -43,11 +44,10 @@ cujos links se encontram abaixo:
    - 8.1. Instalação do pacote  
    - 8.2. Remoção do pacote  
    - 8.3. Limitações com aplicações gráficas  
-9. Segurança e boas práticas  
+'9. Segurança e boas práticas  
 10. Fluxo de trabalho completo  
 11. Referência rápida de comandos  
-12. Considerações finais  
-
+12. Considerações finais
 ---
 
 # 1. Introdução
@@ -776,42 +776,6 @@ Antes de modificar um pacote, é importante verificar:
 O changelog  não é apenas um arquivo informativo: ele participa diretamente da   
 identificação da versão do pacote.  
 
-## 6.4. Git e Git-Buildpackage
-
-As  aulas  demonstram  a  utilização  de Git e Git-Buildpackage no processo de   
-manutenção dos pacotes.  
-
-Git  permite controlar as alterações realizadas no código-fonte e nos arquivos   
-de empacotamento.  
-
-Git-Buildpackage,  normalmente abreviado como  `gbp`, oferece ferramentas para   
-trabalhar com pacotes Debian mantidos em repositórios Git.  
-
-Entre as operações demonstradas está a criação de tags:  
-
-```bash
-gbp tag
-```
-
-A operação está relacionada à identificação de uma versão do pacote no histórico   
-Git.  
-
-O  procedimento  exato  depende  da  configuração do repositório e do fluxo de   
-trabalho adotado pelo mantenedor.  
-
-Antes de  executar  comandos que criam tags ou enviam alterações, é necessário   
-conferir o estado do repositório.  
-
-Comandos úteis:  
-
-```bash
-git status
-git log --oneline
-git tag
-```
-
-Essas  operações ajudam a verificar o histórico e identificar alterações ainda   
-não registradas.  
 
 ---
 
@@ -846,217 +810,41 @@ está preparado.
 
 ## 7.2. Construção com debuild
 
-Nas aulas, o comando `debuild` é utilizado para construir pacotes.  
-
-Uma execução comum é:  
+Para construir os pacotes binários localmente, utilize:
 
 ```bash
-debuild
+debuild -b -us -uc
 ```
 
-O comando realiza as etapas de construção de acordo com a configuração do pacote.  
+A opção `-b` solicita a construção dos pacotes binários. As opções `-us` e `-uc`
+impedem a assinatura dos arquivos do pacote-fonte e do changelog durante essa
+construção local.
 
-A opção `-S` é utilizada para construir somente o pacote-fonte:  
+Os arquivos `.deb` gerados normalmente são gravados no diretório pai do diretório
+de trabalho. Confira os nomes e a arquitetura dos arquivos produzidos antes de
+prosseguir.
+
+## 7.3. Conferência do pacote
+
+Depois da construção, examine os arquivos gerados e verifique os metadados:
 
 ```bash
-debuild -S
+dpkg-deb --info ../PACOTE.deb
+dpkg-deb --contents ../PACOTE.deb
 ```
 
-Esse procedimento é especialmente relevante no fluxo demonstrado pelo palestrante,   
-no qual os pacotes-fonte são enviados ao Salsa para que a infraestrutura realize   
-a construção dos binários e os testes.  
+Também é possível analisar o pacote com `lintian`:
 
-A opção `-S` não deve ser confundida com a construção de um pacote binário.  
+```bash
+lintian ../PACOTE.deb
+```
 
-## 7.3. Pacotes-fonte
-
-Um pacote-fonte Debian reúne os arquivos necessários para reconstruir os pacotes   
-binários.  
-
-Entre os arquivos produzidos podem estar:  
-
-- `.dsc`
-- `.orig.tar.*`
-- `.debian.tar.*`
-
-Os nomes e a  quantidade  de arquivos dependem do formato do pacote-fonte e da   
-organização do projeto.  
-
-A geração de um  pacote-fonte permite distribuir o trabalho de construção para   
-outra infraestrutura.  
-
-No  fluxo  apresentado  nas  aulas, o  Salsa recebe o pacote-fonte e executa a   
-construção dos binários.  
-
-## 7.4. Assinatura e conferência
-
-Antes  de  enviar  um pacote, é importante conferir o changelog, a versão e as   
-informações de manutenção.  
-
-O processo de empacotamento Debian também envolve assinaturas digitais.  
-
-As assinaturas permitem verificar a autenticidade e a integridade dos arquivos  
-assinados. 
-
-O palestrante demonstra a  conferência dos arquivos e das assinaturas antes do  
-envio. 
-
-Não se deve enviar um pacote sem verificar se:  
-
-- A versão está correta.  
-- O changelog contém as alterações esperadas.  
-- O mantenedor está identificado corretamente.  
-- As modificações no código-fonte estão completas.  
-- Os arquivos gerados correspondem à versão pretendida.  
-
-A assinatura deve ser feita com uma chave apropriada e sob responsabilidade do   
-mantenedor.  
+Examine os avisos e erros apresentados. Avalie cada resultado antes de considerar
+o pacote pronto para instalação.
 
 ---
 
-# 8. Backports
-
-Um  backport consiste em disponibilizar uma versão mais recente de um software   
-em uma versão anterior do Debian.  
-
-Isso permite oferecer correções ou funcionalidades mais recentes sem exigir que   
-o usuário migre todo o sistema para uma versão mais nova.  
-
-Nas  aulas,  o  palestrante  demonstra  a  preparação de um backport do pacote   
-`schroot`.  
-
-O  procedimento  envolve  obter  o  código-fonte  de uma versão mais recente e   
-preparar sua construção para uma versão anterior do Debian.  
-
-## 8.1. Escolha do código-fonte
-
-O palestrante explica que prefere obter o código-fonte diretamente da versão de   
-desenvolvimento  utilizada  por  ele, em vez de seguir necessariamente o fluxo   
-tradicional de obter o pacote a partir do repositório de backports.  
-
-Essa  é  uma  escolha  de fluxo de trabalho apresentada na aula, não uma regra   
-obrigatória para todos os backports.  
-
-O  método  adotado  deve  considerar  a  versão de origem, as dependências, as   
-alterações necessárias e as políticas de manutenção do pacote.  
-
-## 8.2. Preparação das dependências
-
-Depois  de  obter  o  código-fonte,  é  necessário instalar as dependências de   
-construção.  
-
-O procedimento pode envolver:  
-
-```bash
-apt-get build-dep NOME_DO_PACOTE
-```
-
-Esse comando instala as dependências de construção declaradas para o pacote, de   
-acordo com a configuração dos repositórios.  
-
-Também podem ser necessárias dependências adicionais ou versões específicas de   
-bibliotecas.  
-
-O ambiente deve ser preparado para a versão Debian de destino.  
-
-## 8.3. Construção do backport
-
-A  construção  segue  o  fluxo normal de empacotamento, mas deve considerar as   
-particularidades da versão de destino.  
-
-Podem ser necessárias alterações no changelog e nos arquivos de empacotamento.  
-
-Depois das modificações, o pacote pode ser construído com:  
-
-```bash
-debuild
-```
-
-A construção deve ser verificada antes de disponibilizar o pacote.  
-
-O  objetivo não é simplesmente produzir um arquivo `.deb`, mas assegurar que o   
-software possa ser instalado e utilizado na versão Debian pretendida.  
-
----
-
-# 9. Integração com Salsa
-
-O  Salsa  é  a  plataforma  Git  utilizada  pelo  projeto Debian para hospedar   
-repositórios e colaborar no desenvolvimento e manutenção de pacotes.  
-
-Nas  aulas,  o  palestrante  utiliza o Salsa como parte do processo de envio e   
-validação dos pacotes.  
-
-## 9.1. Envio do código-fonte
-
-Depois de preparar o pacote-fonte e  conferir as alterações, o mantenedor pode   
-enviá-lo ao ambiente de colaboração.  
-
-O fluxo demonstrado utiliza Git e tags.  
-
-Exemplos de operações:  
-
-```bash
-git status
-git log --oneline
-git push
-git push --tags
-```
-
-O envio das tags é importante quando elas fazem parte do fluxo de manutenção do   
-pacote.  
-
-O endereço remoto e a configuração de autenticação devem ser definidos conforme   
-o repositório utilizado.  
-
-## 9.2. Construção e testes automatizados
-
-Nas aulas, o envio ao Salsa desencadeia uma sequência de atividades automatizadas.  
-
-O palestrante demonstra uma infraestrutura que executa a construção do pacote e   
-testes de validação.  
-
-Entre as verificações mencionadas estão:  
-
-- Construção do pacote.  
-- `reprotest`.  
-- `lintian`.  
-- Outros testes associados ao pipeline do projeto.  
-
-### reprotest
-
-O  `reprotest`  verifica  se uma construção pode ser reproduzida sob condições   
-diferentes.  
-
-A ideia é identificar se o resultado  depende indevidamente de características   
-específicas do ambiente de construção.  
-
-### lintian
-
-O  `lintian`  analisa  pacotes Debian em busca de problemas, inconsistências e   
-possíveis violações das políticas de empacotamento.  
-
-Ele  ajuda  a identificar problemas que podem passar despercebidos durante uma   
-construção aparentemente bem-sucedida.  
-
-### Resultado do pipeline
-
-O resultado dos testes permite verificar se o pacote foi construído e se passou   
-pelas verificações configuradas.  
-
-O palestrante demonstra a consulta aos resultados do pipeline antes de considerar   
-o trabalho concluído.  
-
-É importante observar que os testes executados dependem da configuração atual do   
-projeto e da infraestrutura utilizada.  
-
-A lista apresentada nas aulas representa o ambiente demonstrado em 2019, e não   
-uma  garantia  de  que  todos  os projetos Salsa executem exatamente as mesmas   
-verificações.  
-
----
-
-# 10. Testes em ambientes limpos
+# 8. Testes em ambientes limpos
 
 Um dos pontos mais importantes das aulas é a verificação do pacote em um ambiente  
 limpo.  
@@ -1161,7 +949,7 @@ dos recursos disponíveis e da versão das ferramentas.
 
 ---
 
-# 11. Segurança e boas práticas
+# 9. Segurança e boas práticas
 
 O uso de containers não elimina a necessidade de cuidados de segurança.  
 
@@ -1247,20 +1035,21 @@ Cada aspecto exige verificações próprias.
 
 ---
 
-# 12. Fluxo de trabalho completo
+# 10. Fluxo de trabalho completo
 
-Esta seção reúne os procedimentos apresentados nas aulas em uma sequência única.  
+Esta seção reúne os procedimentos em uma sequência voltada à construção e ao
+teste local de um pacote binário.
 
 ## Etapa 1 — Preparar a imagem-base
 
-Obter  uma  imagem  Debian  apropriada  ou  construir  um  sistema  mínimo com   
-`debootstrap`.  
+Obter uma imagem Debian apropriada ou construir um sistema mínimo com
+`debootstrap`.
 
-Verificar a versão e a procedência.  
+Verificar a versão e a procedência.
 
 ## Etapa 2 — Criar o ambiente de empacotamento
 
-Iniciar um container a partir da imagem-base.  
+Iniciar um container a partir da imagem-base.
 
 Atualizar os índices do APT:
 
@@ -1271,7 +1060,7 @@ apt-get update
 Instalar as ferramentas necessárias:
 
 ```bash
-apt-get install devscripts debhelper gnupg
+apt-get install devscripts debhelper build-essential
 ```
 
 Instalar também as dependências específicas do pacote.
@@ -1281,32 +1070,29 @@ Instalar também as dependências específicas do pacote.
 Criar uma imagem a partir do ambiente preparado:
 
 ```bash
-docker commit container-empacotamento \
+docker commit container-empacotamento \\
     debian-empacotamento:trabalho
 ```
 
 ## Etapa 4 — Criar um container para o pacote
 
 ```bash
-docker run -it --name pacote-trabalho \
+docker run -it --name pacote-trabalho \\
     debian-empacotamento:trabalho /bin/bash
 ```
 
 O container será utilizado para a tarefa específica.
 
-## Etapa 5 — Obter o código-fonte
+## Etapa 5 — Obter o código-fonte upstream
 
-Habilitar os repositórios de código-fonte e atualizar as informações do APT.
+Obter o código-fonte no repositório ou site oficial do projeto e conferir a
+versão e a integridade do arquivo baixado.
 
-Depois:
+Descompactar o código-fonte e entrar no diretório do projeto.
 
-```bash
-apt-get source NOME_DO_PACOTE
-```
+## Etapa 6 — Preparar os arquivos de empacotamento
 
-## Etapa 6 — Examinar os arquivos Debian
-
-Verificar os arquivos:
+Criar ou adaptar o diretório `debian`, examinando especialmente:
 
 ```text
 debian/control
@@ -1315,41 +1101,25 @@ debian/rules
 debian/copyright
 ```
 
-Examinar também os patches e demais arquivos presentes no diretório `debian`.
+Declarar as dependências de construção e de execução necessárias.
 
-## Etapa 7 — Preparar as dependências
+## Etapa 7 — Instalar as dependências
 
-Instalar as dependências de construção e os programas necessários.
+Instalar as dependências de construção exigidas pelo projeto e verificar se o
+ambiente corresponde à versão Debian desejada.
 
-Verificar se o ambiente corresponde à versão Debian desejada.
-
-## Etapa 8 — Construir o pacote
-
-Para construir o pacote:
+## Etapa 8 — Construir o pacote binário
 
 ```bash
-debuild
-```
-
-Para construir somente o pacote-fonte:
-
-```bash
-debuild -S
+debuild -b -us -uc
 ```
 
 ## Etapa 9 — Conferir o resultado
 
-Verificar os arquivos produzidos, a versão, o changelog e as assinaturas.
+Verificar os arquivos `.deb` produzidos, seus metadados e seu conteúdo. Executar
+também uma análise local com `lintian`.
 
-Não enviar o resultado sem conferir se ele corresponde às alterações pretendidas.
-
-## Etapa 10 — Enviar ao Salsa
-
-Quando o fluxo do projeto utilizar o Salsa, enviar as alterações e as tags necessárias.
-
-Acompanhar o pipeline de construção e os testes automatizados.
-
-## Etapa 11 — Testar em um ambiente limpo
+## Etapa 10 — Testar em um ambiente limpo
 
 Criar um container a partir da imagem-base.
 
@@ -1359,16 +1129,16 @@ Copiar o pacote para o ambiente:
 docker cp pacote.deb container-testes:/tmp/
 ```
 
-Instalar:
+Dentro do container, instalar:
 
 ```bash
 apt-get update
 apt-get install /tmp/pacote.deb
 ```
 
-Executar os testes aplicáveis, incluindo `autopkgtest` quando configurado.
+Executar os testes aplicáveis e verificar o funcionamento do programa.
 
-## Etapa 12 — Registrar o resultado
+## Etapa 11 — Registrar o resultado
 
 Documentar:
 
@@ -1381,7 +1151,7 @@ Documentar:
 
 ---
 
-# 13. Referência rápida de comandos
+# 11. Referência rápida de comandos
 
 ## Docker
 
@@ -1415,8 +1185,8 @@ Documentar:
 | `apt-get remove` | Remover um pacote instalado. |
 | `apt-get clean` | Remover arquivos do cache de pacotes. |
 | `dh_make` | Gerar uma estrutura inicial de empacotamento Debian. |
-| `debuild` | Construir pacotes Debian. |
-| `debuild -b -us -uc` | Construir pacotes binários sem assinar os arquivos de saída. |
+| `debuild -b -us -uc` | Construir pacotes binários localmente. |
+
 | `lintian` | Analisar pacotes Debian. |
 | `dpkg-deb --info` | Exibir metadados de um pacote `.deb`. |
 | `dpkg-deb --contents` | Listar o conteúdo de um pacote `.deb`. |
