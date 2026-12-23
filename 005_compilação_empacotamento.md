@@ -196,7 +196,7 @@ Essa  independência  é  uma  das  características  mais úteis do Docker para
 empacotamento.  
 
 É possível manter uma imagem-base intacta e criar diversos ambientes de trabalho  
-à partir dela.  
+a partir dela.  
 
 ## 2.3. Imagens oficiais e de terceiros
 
@@ -832,7 +832,7 @@ Depois, declare-as no campo `Build-Depends` do arquivo `debian/control`, separad
 Build-Depends:
  debhelper-compat (= 13),
  libexemplo-dev,
- pkg-config,
+ pkg-config
 ```
 
 Os nomes `libexemplo-dev` e `pkg-config` são apenas exemplos.
