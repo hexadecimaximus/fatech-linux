@@ -12,6 +12,19 @@ do pacote fatech-calamares-settings.
 - Disponibilização da documentação do FaTech Linux na Área de Trabalho dos 
 usuários.
 
+## 2026-12-23 - Rodrigo de Freitas <codname.hexadecimaximus@gmail.com>
+- Inclusão do Docker para execução de sistemas gerenciadores de bancos de dados 
+em contêineres.
+- Disponibilização de launchers individuais para inicialização dos contêineres 
+e acesso interativo aos respectivos SGBDs.
+- Inclusão de documentação sobre o uso do Docker e dos launchers de SGBDs, com 
+orientações para utilização em ambientes acadêmicos e de laboratório.
+
+
+### Alterado - 2026-12-23 - Rodrigo de Freitas <codname.hexadecimaximus@gmail.com>
+- Migração do e-mail de assinatura/manutenção para `codname.hexadecimaximus@gmail.com`
+  (registro anterior mantido no `rc-2` por fidelidade histórica).
+
 ### Alterado
 - Atualização das configurações de branding do Calamares.
 - Ajuste da política de senhas do instalador, permitindo senhas simples para 

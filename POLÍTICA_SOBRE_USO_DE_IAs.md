@@ -24,15 +24,15 @@ A IA é uma ferramenta de assistência: a autoria e a responsabilidade pela cont
 
 ## 3. O que se espera de quem contribui
 
-1. **Entender o que envia.** Antes de enviar uma contribuição, você deve conseguir explicar o que a alteração faz, por que foi feita daquela forma e quais riscos ela apresenta. Se não consegue, ainda não é hora de enviar: peça ajuda ao seu sponsor ou ao time responsável.
+1. __Entender o que envia.__ Antes de enviar uma contribuição, você deve conseguir explicar o que a alteração faz, por que foi feita daquela forma e quais riscos ela apresenta. Se não consegue, ainda não é hora de enviar: peça ajuda ao seu sponsor ou ao time responsável.
 
-2. **Testar.** O fato de uma IA ter gerado determinado conteúdo não garante que ele funcione. Teste o resultado antes de contribuir.
+2. __Testar.__ O fato de uma IA ter gerado determinado conteúdo não garante que ele funcione. Teste o resultado antes de contribuir.
 
-3. **Declarar o uso.** Quando uma IA tiver contribuído de forma relevante, registre a ferramenta e sua versão, conforme as orientações das seções seguintes. Declarar o uso de IA não prejudica a avaliação da contribuição.
+3. __Declarar o uso.__ Quando uma IA tiver contribuído de forma relevante, registre a ferramenta e sua versão, conforme as orientações das seções seguintes. Declarar o uso de IA não prejudica a avaliação da contribuição.
 
-4. **Verificar as licenças.** Ferramentas de IA podem reproduzir trechos protegidos por licenças incompatíveis com as do projeto. Quem contribui é responsável por garantir que o conteúdo enviado possa ser distribuído com o FaTech.
+4. __Verificar as licenças.__ Ferramentas de IA podem reproduzir trechos protegidos por licenças incompatíveis com as do projeto. Quem contribui é responsável por garantir que o conteúdo enviado possa ser distribuído com o FaTech.
 
-5. **Proteger informações sensíveis.** Não envie a ferramentas de IA senhas, chaves, dados pessoais ou informações não públicas do projeto.
+5. __Proteger informações sensíveis.__ Não envie a ferramentas de IA senhas, chaves, dados pessoais ou informações não públicas do projeto.
 
 ## 4. Registro nos commits
 
@@ -44,7 +44,7 @@ Os commits do FaTech registram quem assina, quem revisa e o que foi assistido po
 
 - `Assisted-by: ferramenta e versão`: registra que uma IA contribuiu de forma relevante para a elaboração da contribuição. Exemplo: `Assisted-by: Claude Sonnet 5.5`.
 
-**Exemplo:**
+__Exemplo:__
 
     Atualiza o pacote de branding para o RC 1
 

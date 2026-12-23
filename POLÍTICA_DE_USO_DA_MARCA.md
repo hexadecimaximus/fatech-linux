@@ -8,17 +8,30 @@ Paula Souza, e não tem apoio oficial deles. Também não é um produto oficial 
 Debian: é baseado no Debian.  
 
 ## O código e o nome são coisas diferentes
-O código do projeto é livre, sob a licença MIT. Qualquer pessoa pode copiá-lo,  
-modificá-lo e criar a sua própria versão (um "fork"), sem pedir nada.  
-Esta  política trata só do __nome e do logo__, que não estão cobertos por essa   
-licença.  
+Os scripts, configurações, artes originais e demais materiais produzidos
+especificamente para o FaTech são licenciados sob MIT, salvo indicação
+expressa em contrário. Pacotes, binários, bibliotecas e demais componentes
+de terceiros, incluindo os provenientes do Debian, mantêm suas respectivas
+licenças.
+
+A licença MIT não autoriza o uso irrestrito da marca. Derivados e forks
+podem utilizar o nome com qualificador geográfico ou institucional (por
+exemplo, `FaTech São José do Rio Preto` ou `FaTech Franca`), desde que
+respeitem as regras de identificação deste documento e não sugiram vínculo,
+endosso ou representação oficial inexistente.
+
+As denominações `FaTech` e `FaTech Linux`, sem qualificadores, permanecem
+reservadas ao projeto original.
+
+Esta política trata do nome e do mascote Owl. Até o momento, não há um
+logotipo formal definido.
 
 ## O que é a versão oficial
 Só é a versão oficial do FaTech o que estiver publicado nos endereços abaixo e  
 assinado com a chave do projeto:  
 - Repositório: https://github.com/hexadecimaximus/fatech-linux  
 - Downloads: [endereço]  
-- Chave de assinatura: [impressão digital da chave]  
+- Chave de assinatura: 8B750099031BA90879A60A124C7203540AA888ED
 
 ## Você pode, sem pedir permissão
 - Falar do FaTech em artigos, aulas, tutoriais e redes sociais.  

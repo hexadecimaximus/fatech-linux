@@ -3,7 +3,7 @@
 Versão 1.0 · Última atualização: 17 de dezembro de 2026  
 
 Em resumo  
-• Trate todos com respeito, independentemente de experiência ou formação. 
+• Trate todos com respeito, independentemente de experiência ou formação.   
 • Critique ideias, códigos e decisões, nunca as pessoas.  
 • Dê  crédito  a quem produziu o trabalho e assuma a responsabilidade pelo que   
 você enviar, inclusive quando usar inteligência artificial.  
@@ -277,7 +277,7 @@ As medidas devem ser proporcionais à gravidade da ocorrência, não sendo neces
 seguir obrigatoriamente uma ordem progressiva quando a situação justificar uma   
 intervenção mais rigorosa.  
 
-## 9. Denúncias e confidencialidade
+## 9. Denúncias e confidencialidade (Em construção)
 
 Participantes que presenciarem ou sofrerem comportamentos incompatíveis com este   
 Código poderão comunicar a ocorrência aos mantenedores responsáveis.  

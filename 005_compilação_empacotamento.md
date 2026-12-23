@@ -4,15 +4,17 @@
 
 __Baseado nas video aulas de Eriberto Mota sobre empacotamento Debian com Docker__,  
 cujos links se encontram abaixo:  
-`[Empacotamento Debian - Empacotamento com Docker (aula 1)](https://www.youtube.com/watch?v=xXpX4MGqrUs)`  
-`[Empacotamento Debian - Empacotamento com Docker (aula 2) ](https://www.youtube.com/watch?v=HQJD7BogT9s)`  
-`[Guia empacotamento versão Pocket](https://eriberto.pro.br/debian/guia_empacotamento_debian_3.6.pdf)`
+[Empacotamento Debian - Empacotamento com Docker (aula 1)](https://www.youtube.com/watch?v=xXpX4MGqrUs)  
+[Empacotamento Debian - Empacotamento com Docker (aula 2)](https://www.youtube.com/watch?v=HQJD7BogT9s)  
+[Guia empacotamento versão Pocket](https://eriberto.pro.br/debian/guia_empacotamento_debian_3.6.pdf)
 
 ---
 
 ## Sumário
 
 1. Introdução  
+   - 1.1. Objetivos  
+   - 1.2. Escopo  
 2. Fundamentos do Docker  
    - 2.1. O que é Docker  
    - 2.2. Imagens e containers  
@@ -60,7 +62,7 @@ cujos links se encontram abaixo:
 > identificadas e satisfeitas por meio dos repositórios Debian.                
 >                                                                              
 > Não são abordados projetos com cadeias complexas de dependências, bibliotecas externas que exijam compilação prévia, dependências circulares ou procedimentos especiais de 
-> construção >e empacotamento.                                                 
+> construção e empacotamento.                                                 
 >                                                                              
 > O objetivo é apresentar ao aluno um fluxo introdutório que permita obter o código-fonte de um programa, compilá-lo, gerar um pacote `.deb` e instalá-lo localmente.
 >                                                                              
