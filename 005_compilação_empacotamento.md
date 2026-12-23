@@ -48,6 +48,7 @@ cujos links se encontram abaixo:
 10. Fluxo de trabalho completo  
 11. Referência rápida de comandos  
 12. Considerações finais
+13. Glossário
 ---
 
 # 1. Introdução
@@ -1237,6 +1238,39 @@ A construção e os testes em containers separados ajudam a revelar dependência
 Por fim, Docker deve ser entendido como uma ferramenta de apoio ao processo de empacotamento, e não como substituto das ferramentas e políticas próprias do Debian.
 
 O conhecimento dos arquivos de empacotamento, das dependências, das ferramentas de construção e dos mecanismos de teste continua sendo indispensável.
+
+---
+
+# 13. Glossário
+
+Termos usados neste manual, em ordem alfabética. Alguns deles têm sentido mais amplo em outros contextos; aqui estão explicados como o manual os utiliza.
+
+| Termo | Significado |
+|---|---|
+| APT | Sistema de gerenciamento de pacotes do Debian. Comandos como `apt-get install` baixam e instalam pacotes a partir de repositórios. |
+| Arquitetura | Tipo de processador para o qual um pacote é construído, como `amd64`. |
+| `Build-Depends` | Campo do arquivo `debian/control` em que se declaram as dependências de construção. |
+| Changelog | Arquivo `debian/changelog`, que registra as versões do pacote e as alterações feitas. |
+| Chave GPG | Par de chaves usado para assinar pacotes. Não é necessária neste manual, por isso o `debuild` é usado com `-us -uc`. |
+| Container | Ambiente isolado criado a partir de uma imagem Docker. Compartilha o kernel do hospedeiro, e suas alterações não modificam a imagem original. |
+| `debian` (diretório) | Diretório com os arquivos que descrevem como o código-fonte vira pacote (`control`, `changelog`, `rules`, `copyright` e outros). |
+| `debootstrap` | Ferramenta que instala um sistema Debian mínimo dentro de um diretório. |
+| Dependência | Pacote de que outro precisa. Pode ser necessário para executar o programa (dependência de execução) ou só para compilá-lo (dependência de construção). |
+| Docker | Tecnologia de containers, que executa aplicações em ambientes isolados. |
+| Hospedeiro (host) | O computador, ou o sistema operacional, em que o Docker está instalado e os containers são executados. |
+| Imagem | Modelo a partir do qual os containers são criados. |
+| Imagem-base | Imagem Debian limpa, guardada sem modificações para servir de ponto de partida. |
+| Jaula | Ambiente isolado para construir pacotes, tradicionalmente criado com `debootstrap` e `chroot`. Neste manual, o container cumpre esse papel. |
+| Kernel | Núcleo do sistema operacional, que controla o hardware e os processos. |
+| Lintian | Ferramenta que analisa pacotes Debian e aponta erros (`E:`) e avisos (`W:`). |
+| Mantenedor | Pessoa responsável por manter um pacote. |
+| Pacote binário (`.deb`) | Arquivo de instalação do Debian, pronto para ser instalado com o `apt-get install`. |
+| Pacote-fonte | Conjunto formado pelo código-fonte do programa e pelos arquivos de empacotamento (o diretório `debian`), usado para construir os pacotes binários. |
+| Repositório | Servidor que armazena pacotes Debian, configurado no APT. |
+| Sid e stable | `stable` é a versão estável do Debian; `sid` (também chamada de `unstable`) é a versão de desenvolvimento, onde chegam as versões mais novas dos pacotes. |
+| Soma de verificação (checksum) | Valor calculado a partir de um arquivo (por exemplo, com `sha256sum`), usado para conferir que ele não foi corrompido nem alterado. |
+| Tag | Etiqueta que identifica a versão de uma imagem, escrita depois dos dois-pontos, como em `debian:13`. |
+| Upstream | Projeto original de um programa, de onde vem o seu código-fonte. |
 
 ---
 
