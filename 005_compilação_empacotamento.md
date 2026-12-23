@@ -44,7 +44,7 @@ cujos links se encontram abaixo:
    - 8.1. Instalação do pacote  
    - 8.2. Remoção do pacote  
    - 8.3. Limitações com aplicações gráficas  
-'9. Segurança e boas práticas  
+9. Segurança e boas práticas  
 10. Fluxo de trabalho completo  
 11. Referência rápida de comandos  
 12. Considerações finais
@@ -691,148 +691,173 @@ anteriores.
 
 ---
 
-# 6. Preparação do código-fonte Debian
+# 6. Preparação do código-fonte upstream
 
-A construção de um pacote começa antes da execução do compilador.  
+> __EXTRA:__ os trechos marcados como EXTRA são complementares. Alguns __não constam__ nas videoaulas; outros constam, mas tratam de assuntos além do escopo deste manual, como a produção de pacotes para o próprio Debian, e podem ser ignorados por quem quer apenas compilar e empacotar para o FaTech.
+>
+> Esta seção, em particular, não consta nas aulas com Docker. O caminho que parte do código-fonte de um programa e gera o diretório `debian` com o `dh_make` vem do material __Empacotamento de Software no Debian__, do mesmo autor (versão 3.6), indicado na nota final deste manual.
 
-É  necessário  obter  o  código-fonte  correto  e  compreender  os arquivos de   
-empacotamento Debian associados a ele.  
+A construção de um pacote começa antes da execução do compilador.
 
-## 6.1. Obtenção do código-fonte
+É necessário obter o código-fonte correto e transformá-lo em um pacote-fonte Debian, acrescentando o diretório `debian`, que descreve como o programa deve ser construído e empacotado.
 
-O comando utilizado nas aulas é:  
+O projeto original de um programa, de onde vem o seu código-fonte, é chamado de _upstream_.
 
-```bash
-apt-get source NOME_DO_PACOTE
-```
+## 6.1. Obtenção do código-fonte upstream
 
-Exemplo:
+O código-fonte deve ser obtido no site ou no repositório oficial do projeto, normalmente em um arquivo compactado, como `programa-1.0.tar.gz`.
 
-```bash
-apt-get source stress
-```
-
-Esse comando obtém o pacote-fonte correspondente à configuração dos repositórios   
-APT.  
-
-Para que funcione, os repositórios de código-fonte precisam estar habilitados.  
-
-Em  sistemas  Debian,  isso  envolve  a  configuração  apropriada das entradas   
-`deb-src`.  
-
-Depois de modificar a configuração dos repositórios:  
+Dentro do container de trabalho:
 
 ```bash
-apt-get update
+apt-get install wget
+wget https://exemplo.org/programa-1.0.tar.gz
 ```
 
-O comando atualiza as informações necessárias para localizar os pacotes-fonte.  
+O endereço acima é apenas um exemplo. Use o endereço do programa que você quer empacotar.
 
-A  obtenção do código-fonte não deve ser confundida com a instalação do pacote   
-binário.  
+Antes de prosseguir, confira:
 
-O pacote-fonte  contém os arquivos necessários para a construção, incluindo os   
-metadados de empacotamento Debian.  
+- A versão do programa que foi baixada.
+- A integridade do arquivo. Se o projeto divulga uma soma de verificação, compare-a com o resultado de `sha256sum programa-1.0.tar.gz`.
+- A licença do programa, que será informada ao `dh_make` na seção 6.2.
 
-## 6.2. Estrutura de empacotamento Debian
+O nome do arquivo deve seguir o padrão `nome-versão.tar.gz`, em minúsculas. Extraia o código-fonte e entre no diretório criado:
 
-Um pacote-fonte Debian normalmente contém um diretório chamado `debian`.  
+```bash
+tar -xf programa-1.0.tar.gz
+cd programa-1.0
+```
 
-Esse diretório  reúne os  arquivos  que descrevem como o código-fonte deve ser   
-transformado em pacotes Debian.  
+O diretório do projeto precisa se chamar `nome-versão`, como `programa-1.0`. Se o projeto usar outro nome, renomeie o diretório antes de continuar.
 
-Entre os arquivos importantes estão:  
+Leia os arquivos `README` e `INSTALL` do projeto: eles dizem como o programa é compilado e de quais bibliotecas e ferramentas ele depende. Essas dependências serão declaradas no pacote (seção 7.1).
 
-| Arquivo            | Finalidade                                                      |  
-|--------------------|-----------------------------------------------------------------|  
-| `debian/control`   | Descreve os pacotes-fonte e binários, dependências e metadados. |  
-| `debian/changelog` | Registra versões, alterações e informações de manutenção.       |  
-| `debian/rules`     | Define as regras de construção.                                 |  
-| `debian/copyright` | Registra informações de direitos autorais e licenciamento.      |  
-| `debian/watch`     | Pode descrever como verificar novas versões upstream.           |  
-| `debian/patches/`  | Pode conter patches aplicados ao código-fonte.                  |  
+__Programas que já existem no Debian.__ O comando `apt-get source NOME_DO_PACOTE`, utilizado nas aulas, obtém o pacote-fonte de um programa que já está nos repositórios Debian, incluindo o diretório `debian` pronto. Ele exige que as entradas `deb-src` estejam habilitadas no APT e não serve para um programa que ainda não foi empacotado.
 
-A estrutura exata varia conforme o pacote e o formato de empacotamento utilizado.  
+## 6.2. Preparação do diretório Debian
 
-O  diretório  `debian` é essencial para compreender como o projeto é preparado   
-para o ecossistema Debian.  
+O diretório `debian` reúne os arquivos que descrevem como o código-fonte é transformado em pacote. A ferramenta `dh_make` cria uma estrutura inicial para ele, a partir do código-fonte já extraído.
 
-## 6.3. Changelog e histórico
+Instale-a:
 
-O arquivo `debian/changelog` é um dos primeiros arquivos que devem ser examinados.  
+```bash
+apt-get install dh-make
+```
 
-Ele registra as versões do pacote e as alterações realizadas pelos mantenedores.  
+O `dh_make` registra o nome e o e-mail de quem empacota. Defina-os antes, de preferência sem acentos nem cedilha:
 
-Para visualizar seu conteúdo:  
+```bash
+export DEBFULLNAME="Seu Nome Completo"
+export DEBEMAIL="seu@email.exemplo"
+```
+
+Dentro do diretório do projeto (`programa-1.0`), execute:
+
+```bash
+dh_make -f ../programa-1.0.tar.gz -c gpl3
+```
+
+- `-f` indica o arquivo original do código-fonte. O `dh_make` o utiliza para criar, no diretório acima, o arquivo `programa_1.0.orig.tar.gz`.
+- `-c` informa a licença do programa (por exemplo `gpl2`, `gpl3`, `bsd` ou `mit`). A lista completa está em `man dh_make`.
+
+O `dh_make` pergunta o tipo de pacote: pressione `s` (binário único), adequado a um programa simples. Depois, confira os dados exibidos e confirme com Enter.
+
+O diretório `debian` criado contém, entre outros, os arquivos abaixo:
+
+| Arquivo            | Finalidade                                                      |
+|--------------------|-----------------------------------------------------------------|
+| `debian/control`   | Descreve os pacotes-fonte e binários, dependências e metadados. |
+| `debian/changelog` | Registra versões, alterações e informações de manutenção.       |
+| `debian/rules`     | Define as regras de construção.                                 |
+| `debian/copyright` | Registra informações de direitos autorais e licenciamento.      |
+| `debian/*.ex`      | Arquivos de exemplo, que normalmente não serão utilizados.      |
+
+Remova os arquivos de exemplo (extensão `.ex`). Se ficarem, podem gerar erros na análise com o `lintian` (seção 7.3):
+
+```bash
+rm -f debian/*.ex debian/*.EX
+```
+
+Em seguida, edite os arquivos que vieram com texto de modelo:
+
+- `debian/control`: substitua os trechos entre `<` e `>`. Em `Homepage`, informe o endereço do projeto ou apague a linha. Em `Description`, escreva uma descrição curta, que não comece com o nome do pacote. Troque também `Section: unknown` por uma seção adequada, como `utils`.
+- `debian/copyright`: informe o autor e a licença do programa.
+- `debian/rules`: para programas simples, com `Makefile` ou `configure`, o arquivo gerado costuma bastar. Se o programa instalar em `/usr/local`, veja a seção 7.2.
+
+## 6.3. Changelog e metadados
+
+O arquivo `debian/changelog` identifica a versão do pacote. O `dh_make` cria a primeira entrada, parecida com esta:
+
+```text
+programa (1.0-1) UNRELEASED; urgency=medium
+
+  * Initial release. (Closes: #nnnn)  <nnnn is the bug number of your ITP>
+
+ -- Seu Nome <seu@email.exemplo>  Tue, 22 Dec 2026 23:36:52 +0000
+```
+
+A versão `1.0-1` junta a versão do programa (`1.0`) com a revisão do pacote Debian (`-1`).
+
+Edite a linha `Initial release...` com uma descrição curta, como `* Primeiro pacote para o FaTech.`. O trecho `Closes: #nnnn` refere-se a bugs do Debian e não se aplica aqui. Depois dessa edição, o `lintian` pode exibir o aviso `initial-upload-closes-no-bugs`, que pode ser ignorado.
+
+Visualize o resultado com:
 
 ```bash
 cat debian/changelog
 ```
 
-Também é possível utilizar:  
-
-```bash
-less debian/changelog
-```
-
-Antes de modificar um pacote, é importante verificar:  
-
-- Qual é a versão atual.  
-- Qual versão será construída.  
-- Quem é o mantenedor.  
-- Quais alterações já foram realizadas.  
-- Se existem correções ou modificações pendentes.  
-
-O changelog  não é apenas um arquivo informativo: ele participa diretamente da   
-identificação da versão do pacote.  
-
+O changelog não é apenas um arquivo informativo: ele participa diretamente da identificação da versão do pacote.
 
 ---
 
-# 7. Construção de pacotes
+# 7. Construção e validação de pacotes
 
-## 7.1. Preparação das dependências
+## 7.1. Dependências de construção
 
-Antes de construir um pacote, é necessário instalar as ferramentas e dependências   
-exigidas pelo projeto.  
+Antes de construir um pacote, é necessário instalar as ferramentas e as dependências exigidas pelo programa.
 
-As dependências de construção são declaradas no arquivo:  
+As ferramentas gerais de construção são:
 
-```text
-debian/control
+```bash
+apt-get install build-essential fakeroot
 ```
 
-Entre os campos relevantes estão:  
+As dependências específicas do programa (bibliotecas, arquivos de cabeçalho e outras ferramentas) estão descritas na documentação do projeto, geralmente nos arquivos `README` ou `INSTALL`. Instale-as com o `apt-get install`.
+
+Depois, declare-as no campo `Build-Depends` do arquivo `debian/control`, separadas por vírgulas:
 
 ```text
-Build-Depends
-Build-Depends-Indep
+Build-Depends:
+ debhelper-compat (= 13),
+ libexemplo-dev,
+ pkg-config,
 ```
 
-O  conjunto de dependências pode variar conforme a arquitetura e a natureza do   
-pacote.  
+Os nomes `libexemplo-dev` e `pkg-config` são apenas exemplos.
 
-A instalação  das ferramentas gerais de empacotamento não garante que todas as   
-dependências específicas estejam disponíveis.  
-
-Por isso, deve-se examinar o arquivo `debian/control` e verificar se o ambiente   
-está preparado.  
+Se alguma dependência declarada estiver faltando, o `debuild` é interrompido com a mensagem `Unmet build dependencies`, que lista os pacotes ausentes. Instale-os e execute o comando novamente.
 
 ## 7.2. Construção com debuild
 
-Para construir os pacotes binários localmente, utilize:
+Os arquivos de empacotamento precisam estar preenchidos (seções 6.2 e 6.3). Dentro do diretório do projeto, para construir os pacotes binários localmente, utilize:
 
 ```bash
 debuild -b -us -uc
 ```
 
-A opção `-b` solicita a construção dos pacotes binários. As opções `-us` e `-uc`
-impedem a assinatura dos arquivos do pacote-fonte e do changelog durante essa
-construção local.
+A opção `-b` solicita a construção dos pacotes binários. As opções `-us` e `-uc` dispensam a assinatura do pacote-fonte e do arquivo `.changes`, que exigiria uma chave GPG, durante essa construção local.
 
-Os arquivos `.deb` gerados normalmente são gravados no diretório pai do diretório
-de trabalho. Confira os nomes e a arquitetura dos arquivos produzidos antes de
-prosseguir.
+Os arquivos `.deb` gerados são gravados no diretório acima do diretório do projeto. Confira os nomes e a arquitetura dos arquivos produzidos antes de prosseguir.
+
+__Programas que instalam em `/usr/local`.__ Muitos programas simples, com um `Makefile` próprio, instalam por padrão em `/usr/local`, diretório reservado ao administrador da máquina e que pacotes Debian não devem usar. Nesse caso, a construção termina com um erro como `dh_usrlocal: error: ... is not a directory`. A solução é pedir que o programa seja instalado em `/usr`, acrescentando ao final do arquivo `debian/rules` as linhas abaixo (a segunda linha começa com uma tabulação, e não com espaços):
+
+```make
+override_dh_auto_install:
+	dh_auto_install -- PREFIX=/usr
+```
+
+Isso funciona quando o `Makefile` do programa usa a variável `PREFIX`. Se ele usar outro nome (como `prefix`), ajuste de acordo.
 
 ## 7.3. Conferência do pacote
 
@@ -843,14 +868,22 @@ dpkg-deb --info ../PACOTE.deb
 dpkg-deb --contents ../PACOTE.deb
 ```
 
-Também é possível analisar o pacote com `lintian`:
+O segundo comando lista os arquivos que serão instalados. Confira os caminhos: um programa deve aparecer em `/usr/bin` (ou em outro diretório dentro de `/usr`), e nunca em `/usr/local`.
+
+Também é possível analisar o pacote com o `lintian`. Se ele ainda não estiver instalado, instale-o antes:
 
 ```bash
+apt-get install lintian
 lintian ../PACOTE.deb
 ```
 
-Examine os avisos e erros apresentados. Avalie cada resultado antes de considerar
-o pacote pronto para instalação.
+Examine os avisos (`W:`) e erros (`E:`) apresentados. Avalie cada resultado antes de considerar o pacote pronto para instalação.
+
+Alguns erros comuns, quando se parte do `dh_make`:
+
+- `copyright-contains-dh_make-todo-boilerplate`: o arquivo `debian/copyright` ainda tem o texto de modelo.
+- `description-starts-with-package-name`: a descrição em `debian/control` não deve começar com o nome do pacote.
+- `doc-base-file-references-missing-file`: sobraram arquivos de exemplo `.ex` em `debian`, que devem ser removidos (seção 6.2).
 
 ---
 
@@ -867,62 +900,50 @@ Isso pode esconder problemas.
 Para reduzir esse risco, o palestrante  demonstra a instalação do pacote em um   
 container criado a partir de uma imagem-base limpa.  
 
-## 10.1. Instalação do pacote
+## 8.1. Instalação do pacote
 
-Primeiro, o  pacote construído precisa ser disponibilizado dentro do container   
-de testes.  
+Primeiro, o pacote construído precisa ser disponibilizado dentro do container de testes.
 
-O Docker oferece o comando `docker cp` para copiar arquivos entre o hospedeiro   
-e um container.  
+O Docker oferece o comando `docker cp` para copiar arquivos entre o hospedeiro e um container, nos dois sentidos. Dois containers não trocam arquivos diretamente: o pacote construído no container de trabalho precisa passar antes pelo hospedeiro.
 
-Exemplo:  
+Crie o container de testes a partir da imagem-base limpa, com o nome `container-testes` (por exemplo, `docker run -it --name container-testes IMAGEM_BASE /bin/bash`). Depois, em outro terminal do hospedeiro, traga o pacote do container de trabalho:
+
+```bash
+docker cp pacote-trabalho:/caminho/do/pacote.deb .
+```
+
+E copie-o para o container de testes:
 
 ```bash
 docker cp pacote.deb container-testes:/tmp/
 ```
 
-Depois, dentro do container:  
+Depois, dentro do container de testes:
 
 ```bash
 apt-get update
 apt-get install /tmp/pacote.deb
 ```
 
-A instalação permite verificar se o pacote pode ser instalado e se as dependências   
-necessárias são resolvidas corretamente.  
+A instalação permite verificar se o pacote pode ser instalado e se as dependências necessárias são resolvidas corretamente.
 
-Esse  procedimento  ajuda a  detectar  dependências que estavam disponíveis no   
-ambiente de construção, mas não foram declaradas corretamente.  
+Esse procedimento ajuda a detectar dependências que estavam disponíveis no ambiente de construção, mas não foram declaradas corretamente.
 
-## 10.2. Autopkgtest
+## 8.2. Remoção do pacote
 
-O  `autopkgtest`  é  utilizado para executar testes automatizados associados a   
-pacotes Debian.  
+> __EXTRA:__ esta seção não consta nas videoaulas.
 
-Nas aulas, o palestrante utiliza o teste em um ambiente limpo para verificar se   
-o pacote  funciona  sem  depender  indevidamente das ferramentas instaladas na   
-jaula de empacotamento.  
-
-O  objetivo  é  verificar o  comportamento do pacote depois de instalado em um   
-sistema que não possui todo o ambiente de construção.  
-
-A  ferramenta pode ser executada conforme a configuração de testes do pacote e   
-do ambiente utilizado.  
-
-Um exemplo de comando:  
+Depois de testar a instalação, remova o pacote no mesmo container de testes:
 
 ```bash
-autopkgtest
+apt-get remove NOME_DO_PACOTE
 ```
 
-Esse  exemplo  não  representa  uma invocação completa para qualquer pacote. O   
-comando  normalmente  precisa  receber  os  parâmetros adequados ao pacote, ao   
-ambiente e ao executor de testes.  
+O `apt-get remove` mantém os arquivos de configuração do pacote. Para removê-los também, utilize `apt-get purge NOME_DO_PACOTE`.
 
-A  documentação do pacote e da ferramenta deve ser consultada antes de definir   
-a execução.  
+Depois da remoção, confirme que o programa não está mais disponível (por exemplo, com `which NOME_DO_PROGRAMA`). Erros durante a remoção indicam problemas nos scripts do pacote.
 
-## 10.3. Limitações com aplicações gráficas
+## 8.3. Limitações com aplicações gráficas
 
 O palestrante observa que alguns testes relacionados a aplicações gráficas podem   
 apresentar mensagens de erro quando executados dentro de containers.  
@@ -942,21 +963,6 @@ testes, mesmo quando o pacote foi instalado corretamente.
 
 O ambiente de teste precisa oferecer os recursos exigidos pelo programa.  
 
-### Observação sobre pbuilder e cowbuilder
-
-A  aula  também  menciona uma dificuldade envolvendo `cowbuilder` e a execução   
-dentro do Docker.  
-
-O  palestrante  demonstra  uma alternativa baseada na exportação do sistema de   
-arquivos para realizar determinadas operações fora do container.  
-
-Essa  limitação  deve ser  entendida  no  contexto da versão e da configuração   
-utilizadas na gravação.  
-
-Não se deve  concluir  que  `pbuilder` ou  `cowbuilder`  sejam  universalmente   
-incompatíveis com Docker. O comportamento depende da configuração do ambiente,   
-dos recursos disponíveis e da versão das ferramentas.  
-
 ---
 
 # 9. Segurança e boas práticas
@@ -966,7 +972,7 @@ O uso de containers não elimina a necessidade de cuidados de segurança.
 Um  container  fornece  isolamento,  mas  não  equivale  a uma máquina virtual   
 completamente independente.  
 
-## 11.1. Cuidado com imagens de terceiros
+## 9.1. Cuidado com imagens de terceiros
 
 Utilize imagens de procedência conhecida.  
 
@@ -1070,24 +1076,24 @@ apt-get update
 Instalar as ferramentas necessárias:
 
 ```bash
-apt-get install devscripts debhelper build-essential
+apt-get install devscripts debhelper build-essential fakeroot dh-make lintian wget
 ```
 
-Instalar também as dependências específicas do pacote.
+Instalar também as dependências específicas do programa.
 
 ## Etapa 3 — Preservar a imagem preparada
 
 Criar uma imagem a partir do ambiente preparado:
 
 ```bash
-docker commit container-empacotamento \\
+docker commit container-empacotamento \
     debian-empacotamento:trabalho
 ```
 
 ## Etapa 4 — Criar um container para o pacote
 
 ```bash
-docker run -it --name pacote-trabalho \\
+docker run -it --name pacote-trabalho \
     debian-empacotamento:trabalho /bin/bash
 ```
 
@@ -1095,23 +1101,29 @@ O container será utilizado para a tarefa específica.
 
 ## Etapa 5 — Obter o código-fonte upstream
 
-Obter o código-fonte no repositório ou site oficial do projeto e conferir a
-versão e a integridade do arquivo baixado.
+Baixar o código-fonte do site oficial do projeto, conferir a versão e a integridade do arquivo, extraí-lo e entrar no diretório do projeto:
 
-Descompactar o código-fonte e entrar no diretório do projeto.
+```bash
+wget https://exemplo.org/programa-1.0.tar.gz
+tar -xf programa-1.0.tar.gz
+cd programa-1.0
+```
 
 ## Etapa 6 — Preparar os arquivos de empacotamento
 
-Criar ou adaptar o diretório `debian`, examinando especialmente:
+Gerar o diretório `debian`:
 
-```text
-debian/control
-debian/changelog
-debian/rules
-debian/copyright
+```bash
+dh_make -f ../programa-1.0.tar.gz -c gpl3
 ```
 
-Declarar as dependências de construção e de execução necessárias.
+Remover os arquivos de exemplo:
+
+```bash
+rm -f debian/*.ex debian/*.EX
+```
+
+Editar `debian/control`, `debian/changelog` e `debian/copyright`, substituindo os trechos de modelo, e declarar as dependências de construção e de execução necessárias.
 
 ## Etapa 7 — Instalar as dependências
 
@@ -1131,11 +1143,12 @@ também uma análise local com `lintian`.
 
 ## Etapa 10 — Testar em um ambiente limpo
 
-Criar um container a partir da imagem-base.
+Criar um container a partir da imagem-base, com o nome `container-testes`.
 
-Copiar o pacote para o ambiente:
+Trazer o pacote do container de trabalho para o hospedeiro e copiá-lo para o ambiente de testes:
 
 ```bash
+docker cp pacote-trabalho:/caminho/do/pacote.deb .
 docker cp pacote.deb container-testes:/tmp/
 ```
 
@@ -1146,7 +1159,11 @@ apt-get update
 apt-get install /tmp/pacote.deb
 ```
 
-Executar os testes aplicáveis e verificar o funcionamento do programa.
+Executar os testes aplicáveis e verificar o funcionamento do programa. Em seguida, remover o pacote:
+
+```bash
+apt-get remove NOME_DO_PACOTE
+```
 
 ## Etapa 11 — Registrar o resultado
 
@@ -1182,7 +1199,7 @@ Documentar:
 | `docker load` | Importar uma imagem exportada com `save`. |
 | `docker export` | Exportar o sistema de arquivos de um container. |
 | `docker import` | Criar uma imagem a partir de um arquivo exportado. |
-| `docker cp` | Copiar arquivos entre hospedeiro e container. |
+| `docker cp` | Copiar arquivos entre hospedeiro e container, nos dois sentidos. |
 
 ## Debian e empacotamento
 
@@ -1193,10 +1210,10 @@ Documentar:
 | `apt-get upgrade` | Atualizar pacotes instalados. |
 | `apt-get install` | Instalar ferramentas, dependências ou um pacote `.deb` local. |
 | `apt-get remove` | Remover um pacote instalado. |
+| `apt-get purge` | Remover um pacote e seus arquivos de configuração. |
 | `apt-get clean` | Remover arquivos do cache de pacotes. |
-| `dh_make` | Gerar uma estrutura inicial de empacotamento Debian. |
+| `dh_make -f ../fonte.tar.gz -c licença` | Gerar a estrutura inicial do diretório `debian`. |
 | `debuild -b -us -uc` | Construir pacotes binários localmente. |
-
 | `lintian` | Analisar pacotes Debian. |
 | `dpkg-deb --info` | Exibir metadados de um pacote `.deb`. |
 | `dpkg-deb --contents` | Listar o conteúdo de um pacote `.deb`. |
@@ -1226,6 +1243,8 @@ O conhecimento dos arquivos de empacotamento, das dependências, das ferramentas
 ## Nota sobre a origem e a atualização deste material
 
 Este manual foi organizado a partir de duas aulas de Eriberto Mota Filho sobre empacotamento Debian com Docker, gravadas em 2019.
+
+A preparação do código-fonte e do diretório `debian` (seção 6) baseia-se, além disso, no material __Empacotamento de Software no Debian__ (versão 3.6, de 16 de junho de 2023), do mesmo autor.
 
 Os exemplos preservam a abordagem demonstrada nas aulas, mas não pretendem reproduzir integralmente cada comando executado durante as gravações.
 
