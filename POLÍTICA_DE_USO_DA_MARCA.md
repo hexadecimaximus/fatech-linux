@@ -1,4 +1,6 @@
-# Política de uso do nome e do logo do FaTech
+# Política de uso do nome e do mascote do FaTech
+
+> **Status:** Rascunho — vigência prevista para 2027.
 
 O nome "FaTech", o nome "FaTech Linux" e o mascote Owl identificam este projeto.  
 
@@ -36,7 +38,7 @@ assinado com a chave do projeto:
 ## Você pode, sem pedir permissão
 - Falar do FaTech em artigos, aulas, tutoriais e redes sociais.  
 - Dizer que algo "roda no FaTech" ou "é baseado no FaTech", de forma verdadeira.  
-- Distribuir a imagem oficial __sem modificações__, com o nome e o logo.  
+- Distribuir a imagem oficial __sem modificações__, com o nome e o mascote Owl.  
 
 ## Versões de instituições e de comunidades
 Qualquer instituição ou comunidade pode manter a sua versão do FaTech e usar o  
@@ -55,14 +57,14 @@ O  nome  "FaTech"  ou "FaTech Linux" __sem qualificador__ é reservado à versã
 oficial.  
 
 ## Você precisa pedir permissão para
-- Usar o nome ou o logo em produtos ou serviços comerciais.  
-- Usar o nome ou o logo em eventos que sugiram patrocínio ou parceria oficial.  
+- Usar o nome ou o mascote Owl em produtos ou serviços comerciais.  
+- Usar o nome ou o mascote Owl em eventos que sugiram patrocínio ou parceria oficial.  
 - Chamar de "FaTech" (sem qualificador) uma versão modificada.  
 
 ## Você não pode
 - Dar a entender  que  há  aprovação oficial do projeto, da Fatec ou do Centro   
 Paula Souza.  
-- Usar o nome ou o logo de modo que confunda o público sobre a origem.  
+- Usar o nome ou o mascote Owl de modo que confunda o público sobre a origem.  
 - Usar o nome  para  distribuir  uma  versão  que  viole  as licenças dos seus   
 componentes.  
 
@@ -76,11 +78,12 @@ histórico do Git é o registro oficial das mudanças.
 
 ## Se alguém descumprir
 Pedimos  primeiro  uma  correção.  Se não houver resposta, podemos pedir que a   
-pessoa ou o grupo deixe de usar o nome e o logo. O código continua podendo ser   
-bifurcado,com outro nome.  
+pessoa ou o grupo deixe de usar o nome e o mascote Owl. O código continua
+podendo ser bifurcado, inclusive com qualificador geográfico ou institucional
+quando seguir as regras deste documento, ou sob outro nome.
 
 ## Como pedir permissão
 Escreva  para  [contato].  O  projeto  é  mantido por  voluntários,  então não   
 garantimos prazo, mas tentamos responder em até [N] dias.  
 
-Versão: 2016-MM-DD  
+Versão: 2027-MM-DD (rascunho)

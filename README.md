@@ -60,4 +60,21 @@ O FaTech Linux não substitui:
 O projeto tem como objetivo fornecer um ambiente acadêmico Linux pronto para   
 uso, facilitando o processo de ensino e aprendizagem.  
 
+## Verificação de autenticidade
+
+As  versões  oficiais  do  FaTech  Linux são publicadas nos canais oficiais do   
+projeto e assinadas digitalmente com a chave OpenPGP dos mantenedores.  
+
+__Impressão digital (fingerprint) da chave de assinatura:__
+
+```text
+8B75 0099 031B A908 79A6 0A12 4C72 0354 0AA8 88ED
+```
+
+Antes  de  confiar  em uma assinatura, confira se a impressão digital da chave   
+pública corresponde à informada acima.  
+
+A verificação  das  assinaturas permite confirmar a integridade dos arquivos e   
+sua vinculação à chave de assinatura do projeto.  
+
 Bom semestre e bons estudos!  
