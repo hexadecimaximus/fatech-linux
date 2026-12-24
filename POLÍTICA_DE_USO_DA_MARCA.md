@@ -10,11 +10,14 @@ Paula Souza, e não tem apoio oficial deles. Também não é um produto oficial 
 Debian: é baseado no Debian.  
 
 ## O código e o nome são coisas diferentes
-Os scripts, configurações, artes originais e demais materiais produzidos
-especificamente para o FaTech são licenciados sob MIT, salvo indicação
-expressa em contrário. Pacotes, binários, bibliotecas e demais componentes
-de terceiros, incluindo os provenientes do Debian, mantêm suas respectivas
-licenças.
+Os scripts, configurações, artes originais (exceto o mascote Owl) e demais
+materiais produzidos especificamente para o FaTech são licenciados sob MIT,
+salvo indicação expressa em contrário. Pacotes, binários, bibliotecas e demais
+componentes de terceiros, incluindo os provenientes do Debian, mantêm suas
+respectivas licenças.
+
+O mascote Owl __não__ é licenciado sob MIT. Todos os direitos sobre o desenho
+são reservados ao projeto, e o seu uso depende desta política.
 
 A licença MIT não autoriza o uso irrestrito da marca. Derivados e forks
 podem utilizar o nome com qualificador geográfico ou institucional (por
@@ -23,7 +26,7 @@ respeitem as regras de identificação deste documento e não sugiram vínculo,
 endosso ou representação oficial inexistente.
 
 As denominações `FaTech` e `FaTech Linux`, sem qualificadores, permanecem
-reservadas ao projeto original.
+reservadas ao projeto original, salvo autorização expressa.
 
 Esta política trata do nome e do mascote Owl. Até o momento, não há um
 logotipo formal definido.
@@ -35,10 +38,15 @@ assinado com a chave do projeto:
 - Downloads: [endereço]  
 - Chave de assinatura: 8B750099031BA90879A60A124C7203540AA888ED
 
+Se a chave de assinatura mudar (por expiração, revogação ou troca), o novo
+fingerprint será publicado no repositório, assinado com a chave anterior sempre
+que possível.
+
 ## Você pode, sem pedir permissão
 - Falar do FaTech em artigos, aulas, tutoriais e redes sociais.  
 - Dizer que algo "roda no FaTech" ou "é baseado no FaTech", de forma verdadeira.  
-- Distribuir a imagem oficial __sem modificações__, com o nome e o mascote Owl.  
+- Distribuir a imagem oficial __sem modificações__, gratuitamente e sem fins  
+  comerciais, com o nome e o mascote Owl.  
 
 ## Versões de instituições e de comunidades
 Qualquer instituição ou comunidade pode manter a sua versão do FaTech e usar o  
@@ -50,14 +58,20 @@ ou da comunidade que mantém a versão (por exemplo, "FaTech Olímpia"), desde q
   uma versão derivada do FaTech e quem a mantém;  
 - mantenha o aviso de independência e a licença do projeto;  
 - registre o que mudou em relação à versão oficial;  
+- troque o nome, o identificador e o endereço do projeto, e também a  
+  identidade visual (imagens de fundo e telas do instalador, do GRUB e do  
+  login), para que a sua versão não seja confundida com a oficial;  
+- não use o mascote Owl nem imitações dele, salvo para distribuir a imagem  
+  oficial sem modificações;  
 - não se apresente como a versão oficial. Se já existir uma versão com o mesmo  
   nome, acrescente um complemento (ano ou nome do grupo) para distingui-las.  
 
 O  nome  "FaTech"  ou "FaTech Linux" __sem qualificador__ é reservado à versão   
-oficial.  
+oficial, salvo autorização expressa do projeto.  
 
 ## Você precisa pedir permissão para
-- Usar o nome ou o mascote Owl em produtos ou serviços comerciais.  
+- Usar o nome ou o mascote Owl em produtos ou serviços comerciais, inclusive  
+  na venda de cópias da imagem oficial (por exemplo, em pendrives).  
 - Usar o nome ou o mascote Owl em eventos que sugiram patrocínio ou parceria oficial.  
 - Chamar de "FaTech" (sem qualificador) uma versão modificada.  
 
@@ -65,6 +79,8 @@ oficial.
 - Dar a entender  que  há  aprovação oficial do projeto, da Fatec ou do Centro   
 Paula Souza.  
 - Usar o nome ou o mascote Owl de modo que confunda o público sobre a origem.  
+- Registrar domínios, contas ou perfis em redes sociais com `FaTech` ou  
+  `FaTech Linux` (sem qualificador) de modo que pareçam oficiais.  
 - Usar o nome  para  distribuir  uma  versão  que  viole  as licenças dos seus   
 componentes.  
 
