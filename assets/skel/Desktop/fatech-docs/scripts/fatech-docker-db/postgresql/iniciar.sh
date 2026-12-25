@@ -22,7 +22,7 @@
 # - Para parar o banco: sudo docker stop postgres-container
 
 set -Eeuo pipefail
-trap 'echo "ERRO: falha na linha ${LINENO} (comando: ${BASH_COMMAND})" >&2' ERR
+trap 'echo "ERRO: falha na linha ${LINENO}." >&2' ERR
 
 IMAGEM="postgres:latest"
 CONTAINER="postgres-container"
@@ -77,6 +77,7 @@ aguardar_banco() {
 if docker container inspect "$CONTAINER" >/dev/null 2>&1; then
     if em_execucao; then
         echo "O container $CONTAINER já está em execução."
+        aguardar_banco
     else
         echo "Iniciando o container existente $CONTAINER..."
         docker start "$CONTAINER" >/dev/null
