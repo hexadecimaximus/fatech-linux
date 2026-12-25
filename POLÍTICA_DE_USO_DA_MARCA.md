@@ -45,9 +45,11 @@ que possível.
 ## Você pode, sem pedir permissão
 - Falar do FaTech em artigos, aulas, tutoriais e redes sociais.  
 - Dizer que algo "roda no FaTech" ou "é baseado no FaTech", de forma verdadeira.  
-- Distribuir a imagem oficial __sem modificações__, gratuitamente e sem fins  
-  comerciais, com o nome e o mascote Owl.  
-
+- A distribuição  da  imagem  oficial  do  mascote  Owl,  sem  modificações, é  
+  permitida  nos  termos  desta política, gratuitamente e sem fins comerciais.  
+  Essa autorização não transfere direitos  autorais nem concede permissão para  
+  modificar ou criar obras derivadas do desenho.  
+  
 ## Versões de instituições e de comunidades
 Qualquer instituição ou comunidade pode manter a sua versão do FaTech e usar o  
 nome no formato "FaTech [Local]", em que [Local] é o nome da cidade, do campus  
