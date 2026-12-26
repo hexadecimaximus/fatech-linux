@@ -35,7 +35,7 @@ lxc-ls -f
 
 ## 5. Acessar um container
 
-**Atenção:** ao utilizar `lxc-attach`, limpe as variáveis de ambiente herdadas   
+__Atenção:__ ao utilizar `lxc-attach`, limpe as variáveis de ambiente herdadas   
 do  host.  Algumas ferramentas  podem  apresentar falhas quando executadas com   
 variáveis incompatíveis com o ambiente do container.  
 
@@ -76,7 +76,7 @@ lxc-stop -n deb13
 lxc-destroy -n deb13
 ```
 
-**Atenção:** a remoção destrói o container e seus dados.  
+__Atenção:__ a remoção destrói o container e seus dados.  
 
 ---
 
