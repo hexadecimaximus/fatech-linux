@@ -1,10 +1,14 @@
 #!/usr/bin/env bash
 # Script: install-jupyterlab.sh
-# Version: 0.1.0
+# Version: 0.2.0
 # Copyright (c) 2026-2027 FaTech Project
 # SPDX-License-Identifier: MIT
-# Purpose: Instalação do JupyterLab no FaTech Linux
 # Assisted-by: ChatGPT (OpenAI)
+# Purpose: Instalação do JupyterLab no FaTech Linux
+# Licença do programa: BSD 3-Clause
+# Fonte da licença:
+#   https://github.com/jupyterlab/jupyterlab/blob/main/LICENSE
+
 
 set -Eeuo pipefail
 

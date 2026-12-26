@@ -2,9 +2,14 @@
 # Instalador do Visual Studio Code
 # Copyright (c) 2026-2027 FaTech Project
 # SPDX-License-Identifier: MIT
-# Distribuição oficial: Microsoft
-# versão 0.1.0
+# versão 0.2.0
 # Assisted-by: ChatGPT (OpenAI)
+# Distribuição oficial: Microsoft
+# Termos de licença do programa:
+#   Microsoft Software License Terms
+#   Proprietário; gratuito para uso, redistribuição sujeita
+#   às condições da licença.
+#   https://code.visualstudio.com/license
 
 set -Eeuo pipefail
 
