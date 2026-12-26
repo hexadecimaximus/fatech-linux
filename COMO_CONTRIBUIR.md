@@ -45,11 +45,13 @@ sponsor: basta enviar para o contato abaixo.
 
 ## Times
 
-O trabalho do projeto é dividido em times, e cada um cuida de  uma área.  Quem  
-participa de um time acompanha o trabalho com regularidade e tem mais autonomia  
-para contribuir, sem precisar de sponsor a cada envio. Você pode participar de  
-quantos  times  quiser, inclusive  de vários ao mesmo tempo. Não é preciso ser  
-especialista: participar de um time é uma boa forma de aprender na prática.  
+Abaixo está a organização de referência (estrutura-alvo) do projeto para quando  
+houver  colaboradores  suficientes;  hoje a manutenção é enxuta e ainda não há   
+todos esses times formados na  prática.  Quem participa de um time acompanha o  
+trabalho com regularidade e tem mais autonomia para contribuir, sem precisar de  
+sponsor a cada envio. Você pode participar de quantos  times  quiser, inclusive  
+de  vários  ao mesmo  tempo.  Não  é preciso ser especialista: participar de um   
+time é uma boa forma de aprender na prática.  
 
 - __Core Team__ — coordenação e integração. Mantém o rumo do projeto e junta o  
   trabalho dos demais times.  
