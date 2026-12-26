@@ -40,6 +40,12 @@ de dados (SGBDs), utilizando interfaces gráficas e SQL.
 
 [Site oficial:](https://dbeaver.io/)  
 
+### JupyterLab 
+ambiente interativo para desenvolvimento em Python, análise de dados, execução   
+de notebooks e visualização de resultados.  
+
+[Site oficial:](https://jupyter.org/install)  
+
 ## Observações
 
 - A instalação dos aplicativos é opcional.  

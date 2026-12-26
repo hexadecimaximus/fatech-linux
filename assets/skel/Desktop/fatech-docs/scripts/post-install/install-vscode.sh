@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-
 # Instalador do Visual Studio Code
-# FaTech Linux - Debian 13
+# Copyright (c) 2026-2027 FaTech Project
+# SPDX-License-Identifier: MIT
 # Distribuição oficial: Microsoft
 # versão 0.1.0
 # Assisted-by: ChatGPT (OpenAI)
