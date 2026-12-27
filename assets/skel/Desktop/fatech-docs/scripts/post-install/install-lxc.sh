@@ -22,11 +22,10 @@ confinamento individual pelo AppArmor.
 Isso reduz uma camada de proteção.
 
 Saiba mais:
-https://github.com/hexadecimaximus/fatech-linux/issues/NUMERO
-
+https://github.com/hexadecimaximus/fatech-linux/issues/5
 NOTICE
 
-read -r -p "Pressione ENTER para continuar..."
+read -r -p "Pressione ENTER para continuar ou CTRL + C para sair..."
 
 set -Eeuo pipefail
 trap 'printf "ERRO: falha na linha %s.\n" "$LINENO" >&2' ERR
