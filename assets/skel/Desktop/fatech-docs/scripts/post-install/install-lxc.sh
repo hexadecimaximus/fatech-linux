@@ -10,7 +10,7 @@
 # Software-License: LGPL-2.1-or-later (default license; mixed licensing)
 # Software-URL: https://linuxcontainers.org/lxc/
 
-read -r -p "Pressione ENTER para iniciar a instalação..."
+#read -r -p "Pressione ENTER para iniciar a instalação..."
 
 cat <<'NOTICE'
 
